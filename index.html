@@ -173,49 +173,104 @@
     [data-style="scifi"] .sidebar-fx-scifi { display: block; }
     [data-style="pet"] .sidebar-fx-pet { display: block; }
 
-    /* 极简纯白：极致柔和无框感、零条条框框、仅用柔光暗影波动营造呼吸感 */
+    /* 极简纯白：纯白高级感 + 柔和点缀性渐隐细线区分板块 + 轻柔暗影波动 */
     @keyframes animShadowDrift {
       0% { transform: translate(-16%, -8%) rotate(-6deg); opacity: 0.4; }
       50% { transform: translate(16%, 8%) rotate(6deg); opacity: 0.85; }
       100% { transform: translate(-16%, -8%) rotate(-6deg); opacity: 0.4; }
     }
     [data-style="minimal"] .sidebar {
-      background: #fcfcfc;
+      background: #ffffff;
       border-right: none;
-      box-shadow: 12px 0 36px rgba(0, 0, 0, 0.018);
+      box-shadow: none;
     }
-    [data-style="minimal"] .brand { border-bottom: none; }
+    [data-style="minimal"] .sidebar::after {
+      content: "";
+      position: absolute;
+      top: 28px;
+      bottom: 28px;
+      right: 0;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, rgba(17, 24, 39, 0.09) 20%, rgba(17, 24, 39, 0.09) 80%, transparent);
+      pointer-events: none;
+    }
+    [data-style="minimal"] .brand {
+      border-bottom: none;
+      position: relative;
+    }
+    [data-style="minimal"] .brand::after {
+      content: "";
+      position: absolute;
+      left: 8px;
+      right: 24px;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(17, 24, 39, 0.1), transparent);
+    }
     [data-style="minimal"] .brand-icon {
-      background: #f4f4f5;
+      background: #ffffff;
       color: #27272a;
-      border: none;
+      border: 1px solid rgba(17, 24, 39, 0.14);
       border-radius: 50%;
       box-shadow: none;
     }
     [data-style="minimal"] .card {
       background: #ffffff;
       border: none;
-      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.026);
+      position: relative;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.022);
+    }
+    [data-style="minimal"] .card::before {
+      content: "";
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(17, 24, 39, 0.09), transparent);
+      pointer-events: none;
     }
     [data-style="minimal"] .hero-card {
       border: none;
-      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.036);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.032);
     }
     [data-style="minimal"] .kpi {
-      background: #fafafa;
+      background: transparent;
       border: none;
-      border-radius: 16px;
-      padding: 14px 14px;
+      position: relative;
+      border-radius: 0;
+      padding: 14px 10px;
+    }
+    [data-style="minimal"] .kpi::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      width: 28px;
+      top: 0;
+      height: 1px;
+      background: rgba(17, 24, 39, 0.18);
     }
     [data-style="minimal"] .tx-item {
-      background: #fafafa;
+      background: transparent;
       border: none;
-      border-radius: 14px;
+      border-bottom: 1px solid rgba(17, 24, 39, 0.055);
+      border-radius: 0;
+      padding: 11px 6px;
     }
     [data-style="minimal"] .page-head {
       background: transparent;
       border: none;
-      padding: 6px 4px 10px;
+      position: relative;
+      padding: 6px 4px 14px;
+    }
+    [data-style="minimal"] .page-head::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(17, 24, 39, 0.1), rgba(17, 24, 39, 0.04) 60%, transparent);
     }
     [data-style="minimal"] .theme-head-tag {
       background: #f4f4f5;
@@ -224,7 +279,7 @@
       font-weight: 500;
     }
     [data-style="minimal"] .style-btn {
-      background: #f4f4f5;
+      background: #f5f5f6;
       border: none;
       border-radius: 999px;
       color: #52525b;
@@ -234,7 +289,7 @@
       color: #ffffff;
     }
     [data-style="minimal"] .small-action {
-      background: #f4f4f5;
+      background: #f5f5f6;
       border: none;
       border-radius: 12px;
       color: #52525b;
@@ -245,12 +300,12 @@
       color: #52525b;
     }
     [data-style="minimal"] .btn-ot:not(.active) {
-      background: #f4f4f5;
+      background: #f5f5f6;
       border: none;
       color: #27272a;
     }
     [data-style="minimal"] .switch-pills {
-      background: #f4f4f5;
+      background: #f5f5f6;
       border: none;
     }
     [data-style="minimal"] input, [data-style="minimal"] select {
@@ -1757,7 +1812,7 @@
       const meta = {
         minimal: { icon: '◯', sub: '极简纯白 · 开源版', tag: '极简纯白' },
         festive: { icon: '福', sub: '财神贺岁 · 招财版', tag: '🏮 招财进宝 · 瑞兽贺岁' },
-        scifi:   { icon: '◈', sub: '星际跃迁 · 时空版', tag: '◈ HYPERSPACE' },
+        scifi:   { icon: '◈', sub: '星际跃迁 · 时空版', tag: '🛸 HYPERSPACE // 曲速计费' },
         pet:     { icon: '🐾', sub: '萌宠治愈 · 罐头版', tag: '🐾 萌宠陪你赚罐头钱' }
       }[style] || { icon: '◯', sub: '极简纯白 · 开源版', tag: '极简纯白' };
       document.getElementById('brandIcon').textContent = meta.icon;
