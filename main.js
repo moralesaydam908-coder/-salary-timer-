@@ -64,7 +64,7 @@ function loadStore() {
         ];
       }
 
-      if (!['minimal', 'festive', 'scifi'].includes(mergedConfig.themeStyle)) {
+      if (!['minimal', 'festive', 'scifi', 'pet'].includes(mergedConfig.themeStyle)) {
         mergedConfig.themeStyle = 'minimal';
       }
 

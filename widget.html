@@ -118,6 +118,22 @@
     .widget.theme-scifi .mini-btn { background: rgba(34, 211, 238, 0.14); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.28); }
     .widget.theme-scifi .mini-btn:hover { background: rgba(34, 211, 238, 0.3); color: #fff; }
 
+    /* 主题 4：萌宠治愈 */
+    .widget.theme-pet {
+      background: linear-gradient(135deg, #fff8f3 0%, #ffeae0 100%);
+      border: 1.5px solid #fdba74;
+      box-shadow: 0 10px 26px rgba(249, 115, 22, 0.18);
+      color: #4a2c2a;
+      border-radius: 22px;
+    }
+    .widget.theme-pet .status-wrap,
+    .widget.theme-pet .sub-tag { color: #9c6b63; }
+    .widget.theme-pet .amount { color: #ea580c; }
+    .widget.theme-pet .bar { background: #fed7aa; }
+    .widget.theme-pet .bar-fill { background: linear-gradient(90deg, #fb923c, #fb7185); }
+    .widget.theme-pet .mini-btn { background: rgba(249, 115, 22, 0.12); color: #9a3412; }
+    .widget.theme-pet .mini-btn:hover { background: rgba(251, 113, 133, 0.25); color: #be123c; }
+
     /* 悬浮窗主题卡通动画徽章 */
     .mascot-slot {
       width: 34px;
@@ -131,6 +147,7 @@
     .theme-minimal .mascot-minimal { display: block; }
     .theme-festive .mascot-festive { display: block; animation: swayGentle 2.4s ease-in-out infinite; }
     .theme-scifi .mascot-scifi { display: block; animation: floatBob 2s ease-in-out infinite; }
+    .theme-pet .mascot-pet { display: block; animation: swayGentle 2.2s ease-in-out infinite; }
 
     .minimal-bg-wave {
       display: none;
@@ -296,6 +313,17 @@
             <path d="M24 19 L29 24 L24 23 Z" fill="#6366f1" />
             <path d="M15 24 L18 32 L21 24 Z" fill="#22d3ee" style="transform-origin:18px 24px;animation:flameFlicker 0.45s ease-in-out infinite;" />
           </svg>
+          <!-- 4. 萌宠：Q版招财橘猫头 -->
+          <svg class="mascot-svg mascot-pet" viewBox="0 0 36 36" fill="none">
+            <path d="M9 14 L11 6 L16 11 Z" fill="#fb923c" stroke="#9a3412" stroke-width="1.1" stroke-linejoin="round" />
+            <path d="M27 14 L25 6 L20 11 Z" fill="#fb923c" stroke="#9a3412" stroke-width="1.1" stroke-linejoin="round" />
+            <circle cx="18" cy="19" r="10" fill="#fdba74" stroke="#9a3412" stroke-width="1.2" />
+            <circle cx="14.5" cy="18" r="1.4" fill="#451a03" />
+            <circle cx="21.5" cy="18" r="1.4" fill="#451a03" />
+            <circle cx="12.5" cy="21" r="1.8" fill="#fda4af" opacity="0.85" />
+            <circle cx="23.5" cy="21" r="1.8" fill="#fda4af" opacity="0.85" />
+            <path d="M16 21.5 Q18 23.5 20 21.5" stroke="#9a3412" stroke-width="1.2" stroke-linecap="round" />
+          </svg>
         </div>
         <div class="amount" id="amount">¥0.00</div>
       </div>
@@ -309,7 +337,7 @@
 
   <script>
     let store = null;
-    const THEMES = ['minimal', 'festive', 'scifi'];
+    const THEMES = ['minimal', 'festive', 'scifi', 'pet'];
 
     const el = {
       widget: document.getElementById('widget'),
@@ -418,7 +446,7 @@
       el.amount.classList.toggle('neg', showVal < 0);
 
       el.dot.className = 'dot' + (isOtActive ? ' warn' : (status === 'lunch' ? ' warn' : (status === 'idle' ? ' idle' : '')));
-      const prefix = style === 'festive' ? '🏮 ' : (style === 'scifi' ? '◈ ' : '');
+      const prefix = style === 'festive' ? '🏮 ' : (style === 'scifi' ? '◈ ' : (style === 'pet' ? '🐾 ' : '🌿 '));
       el.statusLabel.textContent = prefix + (isOtActive
         ? (c.overtimePaid ? (otCapReached ? '加班已封顶' : '有偿加班中') : '无偿加班中')
         : (c.displayMode === 'net'

@@ -5,82 +5,108 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>薪酬计时器 · 桌面版</title>
   <style>
-    /* ========= 主题 1：极简直观 (minimal) ========= */
+    /* ========= 主题 1：极简清新 (minimal) — 柔和无框感、莫兰迪薄荷 ========= */
     :root, [data-style="minimal"] {
-      --bg: #f6f7f9;
-      --sidebar: #ffffff;
+      --bg: #f3f7f5;
+      --sidebar: #fafcfb;
       --card: #ffffff;
-      --card-soft: #f8fafc;
-      --text: #0f172a;
+      --card-soft: #f5f9f7;
+      --text: #1e293b;
       --muted: #64748b;
-      --border: #e5e7eb;
+      --border: rgba(15, 23, 42, 0.045);
       --primary: #10b981;
       --primary-strong: #059669;
-      --primary-soft: rgba(16, 185, 129, 0.1);
+      --primary-soft: rgba(16, 185, 129, 0.09);
       --warn: #d97706;
-      --warn-soft: rgba(245, 158, 11, 0.12);
-      --danger: #dc2626;
-      --danger-soft: rgba(220, 38, 38, 0.08);
-      --accent: #2563eb;
-      --accent-soft: rgba(37, 99, 235, 0.1);
-      --hero-bg: #ffffff;
-      --btn-grad: linear-gradient(135deg, #10b981, #059669);
+      --warn-soft: rgba(245, 158, 11, 0.1);
+      --danger: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.07);
+      --accent: #0ea5e9;
+      --accent-soft: rgba(14, 165, 233, 0.09);
+      --hero-bg: linear-gradient(145deg, #ffffff 0%, #f4fbf8 60%, #edf9f4 100%);
+      --btn-grad: linear-gradient(135deg, #34d399, #10b981);
       --btn-text: #ffffff;
       --font-num: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-      --card-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-      --radius: 16px;
+      --card-shadow: 0 10px 30px rgba(15, 23, 42, 0.038);
+      --radius: 22px;
     }
 
-    /* ========= 主题 2：喜庆中国风 (festive) ========= */
+    /* ========= 主题 2：中国喜庆 (festive) — 财神贺岁、金元宝红包瑞狮 ========= */
     [data-style="festive"] {
-      --bg: #fdf6ec;
+      --bg: #fdf2e1;
       --sidebar: #8b1616;
-      --card: #fffaf2;
-      --card-soft: #fef2dc;
+      --card: #fffaf0;
+      --card-soft: #fef0d5;
       --text: #450a0a;
       --muted: #9a3412;
-      --border: #f3cfa0;
+      --border: #f3c68f;
       --primary: #b91c1c;
       --primary-strong: #991b1b;
-      --primary-soft: rgba(185, 28, 28, 0.1);
+      --primary-soft: rgba(185, 28, 28, 0.11);
       --warn: #b45309;
       --warn-soft: rgba(245, 158, 11, 0.18);
       --danger: #9f1239;
       --danger-soft: rgba(159, 18, 57, 0.1);
       --accent: #d97706;
       --accent-soft: rgba(217, 119, 6, 0.15);
-      --hero-bg: linear-gradient(135deg, #991b1b 0%, #b91c1c 55%, #7f1d1d 100%);
-      --btn-grad: linear-gradient(135deg, #d97706, #b45309);
+      --hero-bg: linear-gradient(135deg, #a61b1b 0%, #c81e1e 48%, #7f1d1d 100%);
+      --btn-grad: linear-gradient(135deg, #f59e0b, #d97706);
       --btn-text: #fffbeb;
       --font-num: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
-      --card-shadow: 0 6px 20px rgba(153, 27, 27, 0.08);
-      --radius: 16px;
+      --card-shadow: 0 8px 24px rgba(153, 27, 27, 0.09);
+      --radius: 18px;
     }
 
-    /* ========= 主题 3：科幻科技感 (scifi) ========= */
+    /* ========= 主题 3：科幻星际 (scifi) — 虫洞黑洞、UFO、星舰激光、时空穿梭 ========= */
     [data-style="scifi"] {
-      --bg: #050814;
-      --sidebar: #080f24;
-      --card: rgba(12, 20, 42, 0.92);
-      --card-soft: #0f1b38;
+      --bg: #030712;
+      --sidebar: #070d20;
+      --card: rgba(10, 18, 38, 0.92);
+      --card-soft: #0e1a36;
       --text: #e0f2fe;
       --muted: #7dd3fc;
-      --border: rgba(34, 211, 238, 0.3);
+      --border: rgba(34, 211, 238, 0.34);
       --primary: #22d3ee;
       --primary-strong: #06b6d4;
-      --primary-soft: rgba(34, 211, 238, 0.14);
+      --primary-soft: rgba(34, 211, 238, 0.15);
       --warn: #facc15;
       --warn-soft: rgba(250, 204, 21, 0.14);
       --danger: #fb7185;
-      --danger-soft: rgba(251, 113, 133, 0.15);
+      --danger-soft: rgba(251, 113, 133, 0.16);
       --accent: #a855f7;
-      --accent-soft: rgba(168, 85, 247, 0.18);
-      --hero-bg: linear-gradient(145deg, #07132c, #0d1d40);
-      --btn-grad: linear-gradient(135deg, #06b6d4, #6366f1);
+      --accent-soft: rgba(168, 85, 247, 0.2);
+      --hero-bg: radial-gradient(circle at 20% 25%, rgba(168, 85, 247, 0.25), transparent 50%), radial-gradient(circle at 82% 70%, rgba(34, 211, 238, 0.22), transparent 52%), linear-gradient(145deg, #040b1d, #0b1938);
+      --btn-grad: linear-gradient(135deg, #06b6d4, #7c3aed);
       --btn-text: #ffffff;
       --font-num: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --card-shadow: 0 0 24px rgba(34, 211, 238, 0.08);
-      --radius: 12px;
+      --card-shadow: 0 0 26px rgba(34, 211, 238, 0.1);
+      --radius: 14px;
+    }
+
+    /* ========= 主题 4：萌宠治愈 (pet) — 招财橘猫、微笑柴犬、猫爪樱花 ========= */
+    [data-style="pet"] {
+      --bg: #fff7f2;
+      --sidebar: #fff0e8;
+      --card: #ffffff;
+      --card-soft: #fff5ee;
+      --text: #4a2c2a;
+      --muted: #9c6b63;
+      --border: #fcd9c4;
+      --primary: #f97316;
+      --primary-strong: #ea580c;
+      --primary-soft: rgba(249, 115, 22, 0.12);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.1);
+      --accent: #fb7185;
+      --accent-soft: rgba(251, 113, 133, 0.14);
+      --hero-bg: linear-gradient(140deg, #fff6ec 0%, #ffe9dc 55%, #ffefe6 100%);
+      --btn-grad: linear-gradient(135deg, #fb923c, #fb7185);
+      --btn-text: #ffffff;
+      --font-num: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      --card-shadow: 0 10px 26px rgba(249, 115, 22, 0.09);
+      --radius: 24px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -94,15 +120,33 @@
       transition: background 0.25s ease, color 0.25s ease;
     }
 
-    /* 科幻主题网格背景 */
+    /* 各主题主内容区背景氛围 */
+    [data-style="minimal"] .main {
+      background: radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.055), transparent 42%),
+                  radial-gradient(circle at 12% 85%, rgba(14, 165, 233, 0.045), transparent 40%),
+                  var(--bg);
+    }
+    [data-style="festive"] .main {
+      background: radial-gradient(circle at 90% 8%, rgba(245, 158, 11, 0.12), transparent 38%),
+                  radial-gradient(circle at 10% 90%, rgba(185, 28, 28, 0.07), transparent 42%),
+                  var(--bg);
+    }
     [data-style="scifi"] .main {
+      background-color: var(--bg);
       background-image:
-        linear-gradient(rgba(34, 211, 238, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
-      background-size: 26px 26px;
+        radial-gradient(circle at 80% 15%, rgba(168, 85, 247, 0.13), transparent 40%),
+        radial-gradient(circle at 20% 85%, rgba(34, 211, 238, 0.1), transparent 42%),
+        linear-gradient(rgba(34, 211, 238, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px;
+    }
+    [data-style="pet"] .main {
+      background: radial-gradient(circle at 88% 12%, rgba(251, 113, 133, 0.12), transparent 40%),
+                  radial-gradient(circle at 15% 88%, rgba(251, 191, 36, 0.12), transparent 42%),
+                  var(--bg);
     }
 
-    /* 左侧边栏 + 三套主题专属动态特效 */
+    /* 左侧边栏 + 四套主题专属动态特效 */
     .sidebar {
       width: 224px;
       background: var(--sidebar);
@@ -129,10 +173,75 @@
     [data-style="minimal"] .sidebar-fx-minimal { display: block; }
     [data-style="festive"] .sidebar-fx-festive { display: block; }
     [data-style="scifi"] .sidebar-fx-scifi { display: block; }
+    [data-style="pet"] .sidebar-fx-pet { display: block; }
 
-    /* 极简侧边栏细线与呼吸脉冲 */
+    /* 极简清新：去掉生硬边框，柔和弥散阴影与呼吸感 */
     [data-style="minimal"] .sidebar {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #f7fbf9 100%);
+      border-right: none;
+      box-shadow: 6px 0 28px rgba(15, 23, 42, 0.032);
+    }
+    [data-style="minimal"] .brand { border-bottom-color: rgba(16, 185, 129, 0.1); }
+    [data-style="minimal"] .card,
+    [data-style="minimal"] .kpi,
+    [data-style="minimal"] .tx-item,
+    [data-style="minimal"] .switch-pills,
+    [data-style="minimal"] .offwork-badge,
+    [data-style="minimal"] .small-action,
+    [data-style="minimal"] .style-btn {
+      border-color: transparent;
+    }
+    [data-style="minimal"] .card { box-shadow: 0 12px 34px rgba(15, 23, 42, 0.042); }
+    [data-style="minimal"] .kpi { background: rgba(241, 248, 245, 0.78); }
+    [data-style="minimal"] .page-head {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(10px);
+      padding: 14px 18px;
+      border-radius: 20px;
+      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.03);
+    }
+
+    /* 萌宠侧边栏：奶油桃子底色 + 猫爪印轨迹 + 软萌圆角 */
+    [data-style="pet"] .sidebar {
+      background: linear-gradient(180deg, #fff4ed 0%, #ffe9dd 65%, #ffe2d4 100%);
+      border-right: 1.5px solid #fcd9c4;
+      box-shadow: 4px 0 20px rgba(249, 115, 22, 0.06);
+    }
+    [data-style="pet"] .brand { border-bottom-color: rgba(249, 115, 22, 0.18); }
+    [data-style="pet"] .brand-icon {
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(251, 113, 133, 0.35);
+    }
+    [data-style="pet"] .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.75);
+      color: #ea580c;
+    }
+    [data-style="pet"] .nav-btn.active {
+      background: linear-gradient(90deg, #ffedd5, #ffe4e6);
+      color: #ea580c;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.14);
+    }
+    [data-style="pet"] .style-btn.active {
+      background: linear-gradient(135deg, #fb923c, #fb7185);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 3px 10px rgba(251, 113, 133, 0.3);
+    }
+    .sb-pet-paws {
+      position: absolute;
+      right: 10px;
+      top: 16px;
+      width: 54px;
+      height: 110px;
+      opacity: 0.42;
+    }
+    .sb-pet-charm {
+      position: absolute;
+      left: 16px;
+      bottom: 136px;
+      width: 190px;
+      height: 44px;
+      opacity: 0.78;
     }
     .sb-min-line {
       position: absolute;
@@ -281,11 +390,11 @@
     .brand h1 { font-size: 15px; font-weight: 700; }
     .brand span { font-size: 11px; color: var(--muted); }
 
-    /* 三套视觉风格切换卡 */
+    /* 四套视觉风格切换卡 (2x2) */
     .style-picker {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
       margin: 4px 0 12px;
       -webkit-app-region: no-drag;
     }
@@ -431,8 +540,38 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      transition: all 0.25s ease;
       -webkit-app-region: drag;
     }
+    [data-style="festive"] .page-head {
+      background: linear-gradient(90deg, rgba(185, 28, 28, 0.08), rgba(245, 158, 11, 0.14), rgba(185, 28, 28, 0.08));
+      border: 1px solid rgba(245, 158, 11, 0.48);
+      box-shadow: 0 4px 16px rgba(185, 28, 28, 0.06);
+    }
+    [data-style="scifi"] .page-head {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.12), rgba(124, 58, 237, 0.12));
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.08);
+    }
+    [data-style="pet"] .page-head {
+      background: linear-gradient(90deg, #fff3e8, #ffedf0);
+      border: 1.5px solid #fcd9c4;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.07);
+    }
+    .head-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .theme-head-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    [data-style="festive"] .theme-head-tag { background: #b91c1c; color: #fde047; }
+    [data-style="scifi"] .theme-head-tag { border: 1px solid rgba(34, 211, 238, 0.45); font-family: var(--font-num); }
+    [data-style="pet"] .theme-head-tag { background: #ffe4e6; color: #e11d48; }
     .page-head h2 { font-size: 20px; font-weight: 700; }
     .page-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .head-actions { display: flex; gap: 8px; -webkit-app-region: no-drag; }
@@ -544,10 +683,33 @@
       position: relative;
       z-index: 2;
     }
+    @keyframes animLaser {
+      0%, 100% { opacity: 0.2; transform: scaleX(0.6); }
+      50% { opacity: 1; transform: scaleX(1.15); }
+    }
+    @keyframes animWag {
+      0%, 100% { transform: rotate(-10deg); }
+      50% { transform: rotate(12deg); }
+    }
     .stage-layer { display: none; width: 100%; height: 100%; position: relative; z-index: 1; }
     [data-style="minimal"] .stage-minimal { display: block; }
     [data-style="festive"] .stage-festive { display: block; }
     [data-style="scifi"] .stage-scifi { display: block; }
+    [data-style="pet"] .stage-pet { display: block; }
+    [data-style="pet"] .hero-card {
+      border: 2px solid #fdba74;
+      box-shadow: 0 14px 32px rgba(249, 115, 22, 0.12);
+    }
+    [data-style="pet"] .hero-card .kpi {
+      background: rgba(255, 255, 255, 0.78);
+      border-color: #fed7c3;
+    }
+    [data-style="festive"] .card:not(.hero-card) {
+      border-top: 3px solid #d97706;
+    }
+    [data-style="scifi"] .card:not(.hero-card) {
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.08), inset 0 0 14px rgba(124, 58, 237, 0.08);
+    }
 
     /* 科幻全息音频/能量频谱柱 */
     .scifi-eq {
@@ -925,64 +1087,89 @@
 <body>
   <!-- 左侧导航 -->
   <aside class="sidebar">
-    <!-- 三套主题专属侧边栏背景与装饰动效 -->
+    <!-- 四套主题专属侧边栏背景与装饰动效 -->
     <div class="sidebar-fx">
-      <!-- 1. 极简侧边栏：细线标尺 + 呼吸波形 -->
+      <!-- 1. 极简清新侧边栏：柔和薄荷晨光气泡 + 轻柔叶脉弧线 -->
       <div class="sidebar-fx-layer sidebar-fx-minimal">
-        <div class="sb-min-line"></div>
-        <svg class="sb-min-wave" viewBox="0 0 190 28" fill="none">
-          <path d="M0 14 Q24 4 48 14 T96 14 T144 14 T190 14" stroke="#10b981" stroke-width="1.2" />
-          <circle cx="96" cy="14" r="2.5" fill="#10b981" style="animation:animSparkle 2.2s ease-in-out infinite;" />
+        <svg style="position:absolute;right:-16px;top:6px;width:90px;height:90px;opacity:0.22;" viewBox="0 0 90 90" fill="none">
+          <circle cx="50" cy="40" r="34" fill="url(#minOrb)" />
+          <defs><radialGradient id="minOrb"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#34d399" stop-opacity="0"/></radialGradient></defs>
+        </svg>
+        <svg class="sb-min-wave" viewBox="0 0 190 30" fill="none">
+          <path d="M6 20 Q50 6 95 16 T184 12" stroke="rgba(16,185,129,0.45)" stroke-width="1.2" stroke-linecap="round" />
+          <circle cx="95" cy="16" r="2.2" fill="rgba(16,185,129,0.55)" style="animation:animSparkle 2.8s ease-in-out infinite;" />
         </svg>
       </div>
 
-      <!-- 2. 喜庆侧边栏：摇曳红灯笼中国结 + 祥云金线 -->
+      <!-- 2. 中国喜庆侧边栏：摇曳红灯笼 + 红包挂饰 + 祥云铜钱 -->
       <div class="sidebar-fx-layer sidebar-fx-festive">
-        <svg class="sb-festive-charm" viewBox="0 0 44 82" fill="none">
-          <line x1="22" y1="0" x2="22" y2="14" stroke="#fde047" stroke-width="1.8" />
-          <rect x="15" y="13" width="14" height="4" rx="2" fill="#f59e0b" />
-          <ellipse cx="22" cy="30" rx="13" ry="12" fill="#ef4444" stroke="#fde047" stroke-width="1.6" />
-          <path d="M22 18 Q15 30 22 42 M22 18 Q29 30 22 42" stroke="#fde047" stroke-width="1" opacity="0.7" />
-          <rect x="15" y="41" width="14" height="4" rx="2" fill="#f59e0b" />
-          <line x1="22" y1="45" x2="22" y2="62" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
-          <circle cx="22" cy="65" r="2.5" fill="#fde047" style="animation:animSparkle 1.8s infinite;" />
+        <svg class="sb-festive-charm" viewBox="0 0 54 96" fill="none">
+          <line x1="28" y1="0" x2="28" y2="14" stroke="#fde047" stroke-width="1.8" />
+          <rect x="21" y="13" width="14" height="4" rx="2" fill="#f59e0b" />
+          <ellipse cx="28" cy="30" rx="13" ry="12" fill="#ef4444" stroke="#fde047" stroke-width="1.6" />
+          <path d="M28 18 Q21 30 28 42 M28 18 Q35 30 28 42" stroke="#fde047" stroke-width="1" opacity="0.7" />
+          <rect x="21" y="41" width="14" height="4" rx="2" fill="#f59e0b" />
+          <!-- 挂在灯笼下的迷你红包 -->
+          <line x1="28" y1="45" x2="28" y2="53" stroke="#fde047" stroke-width="1.5" />
+          <rect x="19" y="53" width="18" height="24" rx="3" fill="#dc2626" stroke="#fde047" stroke-width="1.4" />
+          <path d="M19 59 Q28 65 37 59" stroke="#fde047" stroke-width="1.2" />
+          <circle cx="28" cy="65" r="3.2" fill="#fde047" />
+          <line x1="28" y1="77" x2="28" y2="90" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
         </svg>
-        <svg class="sb-festive-pattern" viewBox="0 0 224 36" fill="none">
-          <path d="M0 24 Q28 8 56 20 T112 20 T168 20 T224 24" stroke="#fde047" stroke-width="1.2" />
-          <circle cx="56" cy="14" r="2" fill="#fde047" style="animation:animSparkle 2s infinite;" />
-          <circle cx="168" cy="14" r="2" fill="#fde047" style="animation:animSparkle 2.6s infinite;" />
+        <svg class="sb-festive-pattern" viewBox="0 0 224 40" fill="none">
+          <path d="M0 26 Q28 10 56 22 T112 22 T168 22 T224 26" stroke="#fde047" stroke-width="1.3" />
+          <circle cx="56" cy="16" r="5" stroke="#fde047" stroke-width="1.3" /><rect x="54" y="14" width="4" height="4" stroke="#fde047" stroke-width="1" />
+          <circle cx="168" cy="16" r="5" stroke="#fde047" stroke-width="1.3" /><rect x="166" y="14" width="4" height="4" stroke="#fde047" stroke-width="1" />
         </svg>
       </div>
 
-      <!-- 3. 科幻侧边栏：全息扫描光束 + 旋转雷达 -->
+      <!-- 3. 科幻星际侧边栏：全息扫描光束 + 旋转虫洞雷达 + 星空微光 -->
       <div class="sidebar-fx-layer sidebar-fx-scifi">
         <div class="sb-scifi-beam"></div>
-        <svg class="sb-scifi-radar" viewBox="0 0 70 70" fill="none">
-          <circle cx="35" cy="35" r="30" stroke="rgba(34,211,238,0.28)" stroke-width="1" stroke-dasharray="4 3" />
-          <circle cx="35" cy="35" r="18" stroke="rgba(168,85,247,0.35)" stroke-width="1" />
-          <line x1="5" y1="35" x2="65" y2="35" stroke="rgba(34,211,238,0.18)" stroke-width="0.8" />
-          <line x1="35" y1="5" x2="35" y2="65" stroke="rgba(34,211,238,0.18)" stroke-width="0.8" />
-          <path d="M35 35 L35 7 A28 28 0 0 1 60 22 Z" fill="rgba(34,211,238,0.22)" style="transform-origin:35px 35px;animation:animSpin 4s linear infinite;" />
-          <circle cx="35" cy="35" r="2.5" fill="#22d3ee" />
+        <svg class="sb-scifi-radar" viewBox="0 0 76 76" fill="none">
+          <circle cx="38" cy="38" r="32" stroke="rgba(34,211,238,0.3)" stroke-width="1" stroke-dasharray="5 3" style="transform-origin:38px 38px;animation:animSpin 14s linear infinite;" />
+          <ellipse cx="38" cy="38" rx="24" ry="12" stroke="rgba(168,85,247,0.5)" stroke-width="1.2" transform="rotate(-25 38 38)" />
+          <circle cx="38" cy="38" r="10" fill="#020617" stroke="#22d3ee" stroke-width="1.5" />
+          <path d="M38 38 L38 8 A30 30 0 0 1 64 24 Z" fill="rgba(34,211,238,0.2)" style="transform-origin:38px 38px;animation:animSpin 3.5s linear infinite;" />
+          <circle cx="38" cy="38" r="3" fill="#67e8f9" />
+        </svg>
+      </div>
+
+      <!-- 4. 萌宠治愈侧边栏：软萌猫爪印轨迹 + 漂浮小鱼干与爱心 -->
+      <div class="sidebar-fx-layer sidebar-fx-pet">
+        <svg class="sb-pet-paws" viewBox="0 0 54 110" fill="none">
+          <g fill="#fb923c" opacity="0.75" transform="rotate(-14 24 26)">
+            <ellipse cx="24" cy="28" rx="7" ry="5.5" />
+            <circle cx="17" cy="20" r="2.6" /><circle cx="22" cy="17" r="2.6" /><circle cx="27" cy="17" r="2.6" /><circle cx="31" cy="21" r="2.6" />
+          </g>
+          <g fill="#fb7185" opacity="0.65" transform="rotate(12 34 74)">
+            <ellipse cx="34" cy="76" rx="6.5" ry="5" />
+            <circle cx="28" cy="68" r="2.4" /><circle cx="32.5" cy="65.5" r="2.4" /><circle cx="37.5" cy="65.5" r="2.4" /><circle cx="41" cy="69" r="2.4" />
+          </g>
+        </svg>
+        <svg class="sb-pet-charm" viewBox="0 0 190 44" fill="none">
+          <path d="M16 26 Q55 12 95 24 T174 20" stroke="#fdba74" stroke-width="1.6" stroke-dasharray="5 5" stroke-linecap="round" />
+          <path d="M95 16 C95 11, 102 10, 102 15 C102 20, 95 25, 95 25 C95 25, 88 20, 88 15 C88 10, 95 11, 95 16 Z" fill="#fb7185" style="animation:animFloat 2.2s ease-in-out infinite;" />
         </svg>
       </div>
     </div>
 
     <div class="nav-group">
       <div class="brand">
-        <div class="brand-icon" id="brandIcon">¥</div>
+        <div class="brand-icon" id="brandIcon">🌿</div>
         <div>
           <h1>薪酬计时器</h1>
-          <span>桌面悬浮窗 · 开源版</span>
+          <span id="brandSub">极简清新 · 开源版</span>
         </div>
       </div>
 
-      <!-- 三套视觉版本一键切换 -->
+      <!-- 四套视觉风格一键切换 -->
       <div style="font-size:11px;opacity:0.75;padding:0 4px;">视觉风格切换</div>
       <div class="style-picker" id="stylePicker">
-        <button class="style-btn active" data-style="minimal">简约</button>
-        <button class="style-btn" data-style="festive">喜庆</button>
-        <button class="style-btn" data-style="scifi">科幻</button>
+        <button class="style-btn active" data-style="minimal">🌿 极简</button>
+        <button class="style-btn" data-style="festive">🏮 喜庆</button>
+        <button class="style-btn" data-style="scifi">🚀 科幻</button>
+        <button class="style-btn" data-style="pet">🐾 萌宠</button>
       </div>
 
       <button class="nav-btn active" data-tab="today">⏱️ 今日看板</button>
@@ -1004,7 +1191,10 @@
     <section class="tab-page active" id="tab-today">
       <div class="page-head">
         <div>
-          <h2>今日实时收支</h2>
+          <div class="head-title-row">
+            <h2>今日实时收支</h2>
+            <span class="theme-head-tag" id="themeHeadTag">🌿 清新专注</span>
+          </div>
           <p id="todayClock">正在核对系统时间...</p>
         </div>
         <div class="head-actions">
@@ -1016,91 +1206,91 @@
       </div>
 
       <div class="card hero-card">
-        <!-- 三套主题专属卡通/粒子/线条动画舞台 -->
+        <!-- 四套主题专属卡通/粒子/线条动画舞台 -->
         <div class="theme-stage">
           <canvas id="themeCanvas" class="theme-canvas"></canvas>
 
-          <!-- 1. 极简风格：四角细线标尺 + 几何时钟/沙漏轮廓 + 双层流动细波纹 -->
+          <!-- 1. 极简清新风格：超柔和薄荷晨光晕 + 极轻柔枝叶与呼吸光环（无生硬边框） -->
           <div class="stage-layer stage-minimal">
-            <div class="minimal-corner tl"></div>
-            <div class="minimal-corner tr"></div>
-            <div class="minimal-corner bl"></div>
-            <div class="minimal-corner br"></div>
-            <svg class="mascot-left" viewBox="0 0 110 110" fill="none">
-              <circle cx="55" cy="55" r="42" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4" style="transform-origin:55px 55px;animation:animSpin 28s linear infinite;" />
-              <circle cx="55" cy="55" r="30" stroke="#94a3b8" stroke-width="1.2" />
-              <line x1="55" y1="55" x2="55" y2="34" stroke="#0f172a" stroke-width="1.3" stroke-linecap="round" />
-              <line x1="55" y1="55" x2="72" y2="55" stroke="#10b981" stroke-width="1.3" stroke-linecap="round" style="transform-origin:55px 55px;animation:animSpin 10s linear infinite;" />
-              <circle cx="55" cy="55" r="2.5" fill="#10b981" />
+            <svg class="mascot-left" viewBox="0 0 120 120" fill="none" style="opacity:0.65;animation:animFloat 4.2s ease-in-out infinite;">
+              <circle cx="56" cy="58" r="42" fill="rgba(16,185,129,0.06)" />
+              <circle cx="56" cy="58" r="28" fill="rgba(16,185,129,0.08)" />
+              <path d="M38 78 C40 50, 62 34, 82 32 C76 58, 60 76, 38 78 Z" fill="rgba(52,211,153,0.22)" stroke="rgba(16,185,129,0.45)" stroke-width="1.2" />
+              <path d="M38 78 Q58 58 76 38" stroke="rgba(16,185,129,0.45)" stroke-width="1" stroke-linecap="round" />
             </svg>
-            <svg class="mascot-right" viewBox="0 0 110 110" fill="none">
-              <path d="M34 24 H76 M34 86 H76 M38 24 C38 45, 55 50, 55 55 C55 60, 38 65, 38 86 M72 24 C72 45, 55 50, 55 55 C55 60, 72 65, 72 86" stroke="#94a3b8" stroke-width="1.2" stroke-linecap="round" />
-              <path d="M44 36 H66 L55 48 Z" stroke="#10b981" stroke-width="1.1" fill="rgba(16,185,129,0.08)" />
-              <circle cx="55" cy="64" r="1.6" fill="#10b981" style="animation:animFloat 1.6s ease-in-out infinite;" />
-              <path d="M43 82 Q55 72 67 82" stroke="#10b981" stroke-width="1.1" fill="none" />
+            <svg class="mascot-right" viewBox="0 0 120 120" fill="none" style="opacity:0.6;">
+              <circle cx="66" cy="54" r="36" fill="rgba(14,165,233,0.06)" />
+              <circle cx="66" cy="54" r="22" stroke="rgba(16,185,129,0.28)" stroke-width="1" style="transform-origin:66px 54px;animation:animSpin 24s linear infinite;" stroke-dasharray="6 6" />
+              <circle cx="66" cy="54" r="4" fill="rgba(16,185,129,0.4)" />
             </svg>
-            <svg class="minimal-line-bottom" viewBox="0 0 860 36" fill="none" preserveAspectRatio="none">
-              <path d="M0 18 Q108 4 215 18 T430 18 T645 18 T860 18" stroke="#10b981" stroke-width="1.1" />
-              <path d="M0 24 Q108 34 215 24 T430 24 T645 24 T860 24" stroke="#94a3b8" stroke-width="0.8" opacity="0.7" />
+            <svg class="minimal-line-bottom" viewBox="0 0 860 36" fill="none" preserveAspectRatio="none" style="opacity:0.25;">
+              <path d="M0 20 Q140 6 280 20 T560 20 T860 20" stroke="#34d399" stroke-width="1" />
             </svg>
           </div>
 
-          <!-- 2. 中国喜庆风格：Q版卡通财神爷（官袍+胡须+手捧元宝无缝衔接） + 摇曳红灯笼 + 聚宝盆金元宝 + 祥云底纹 -->
+          <!-- 2. 中国喜庆风格：左 Q版财神爷捧元宝 + 右 Q版中国传统贺岁瑞狮神兽 + 红灯笼红包聚宝盆 + 金祥云 -->
           <div class="stage-layer stage-festive">
             <svg class="mascot-left" viewBox="0 0 130 130" fill="none" style="transform-origin:65px 115px;animation:animSway 3.2s ease-in-out infinite;">
-              <!-- 喜庆红金官袍躯干与双袖（最底层，无缝连接头部与手臂） -->
               <path d="M30 120 C30 88, 42 78, 65 78 C88 78, 100 88, 100 120 Z" fill="#dc2626" stroke="#fde047" stroke-width="2" />
               <path d="M46 80 L65 96 L84 80" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round" />
-              <!-- 左耳与右耳 -->
               <circle cx="38" cy="57" r="6.5" fill="#fde6c4" stroke="#991b1b" stroke-width="1.5" />
               <circle cx="92" cy="57" r="6.5" fill="#fde6c4" stroke="#991b1b" stroke-width="1.5" />
-              <!-- 官帽左右帽翅（连杆直插帽檐） -->
               <rect x="26" y="34" width="14" height="5" rx="2" fill="#f59e0b" stroke="#7f1d1d" stroke-width="1.2" />
               <rect x="90" y="34" width="14" height="5" rx="2" fill="#f59e0b" stroke="#7f1d1d" stroke-width="1.2" />
               <ellipse cx="19" cy="36.5" rx="13" ry="7" fill="#fbbf24" stroke="#7f1d1d" stroke-width="1.5" />
               <ellipse cx="111" cy="36.5" rx="13" ry="7" fill="#fbbf24" stroke="#7f1d1d" stroke-width="1.5" />
-              <!-- 圆润 Q 版脸庞 -->
               <circle cx="65" cy="57" r="24" fill="#fde6c4" stroke="#991b1b" stroke-width="1.6" />
-              <!-- 官帽帽身与金边帽檐（严密扣在额头上） -->
               <path d="M40 42 C40 16, 90 16, 90 42 Z" fill="#dc2626" stroke="#fde047" stroke-width="2" />
               <rect x="37" y="37" width="56" height="7" rx="3.5" fill="#f59e0b" stroke="#7f1d1d" stroke-width="1.4" />
               <circle cx="65" cy="28" r="6" fill="#fde047" stroke="#b45309" stroke-width="1.2" />
-              <!-- 笑眯眯眉眼与红脸蛋 -->
               <path d="M51 53 Q56 47 61 53" stroke="#450a0a" stroke-width="2.4" stroke-linecap="round" />
               <path d="M69 53 Q74 47 79 53" stroke="#450a0a" stroke-width="2.4" stroke-linecap="round" />
               <circle cx="49" cy="60" r="3.8" fill="#fca5a5" opacity="0.85" />
               <circle cx="81" cy="60" r="3.8" fill="#fca5a5" opacity="0.85" />
               <path d="M59 62 Q65 67 71 62" stroke="#991b1b" stroke-width="2" stroke-linecap="round" />
-              <!-- 顺滑连贯的黑胡须 -->
               <path d="M45 64 C47 74, 55 82, 65 82 C75 82, 83 74, 85 64 C78 68, 71 69, 65 69 C59 69, 52 68, 45 64 Z" fill="#1f2937" stroke="#111827" stroke-width="1.2" />
-              <!-- 双袖与小手捧金元宝 -->
               <path d="M31 95 C26 105, 36 112, 50 107" fill="#dc2626" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" />
               <path d="M99 95 C104 105, 94 112, 80 107" fill="#dc2626" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" />
               <circle cx="50" cy="103" r="5" fill="#fde6c4" stroke="#991b1b" stroke-width="1.2" />
               <circle cx="80" cy="103" r="5" fill="#fde6c4" stroke="#991b1b" stroke-width="1.2" />
-              <!-- 胸前大金元宝 -->
               <ellipse cx="65" cy="91" rx="11" ry="6.5" fill="#fef08a" stroke="#b45309" stroke-width="1.4" />
               <path d="M45 92 C48 105, 56 108, 65 108 C74 108, 82 105, 85 92 C79 97, 72 98, 65 98 C58 98, 51 97, 45 92 Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.5" />
             </svg>
 
-            <svg class="mascot-right" viewBox="0 0 120 120" fill="none">
-              <g style="transform-origin:78px 12px;animation:animSway 2.8s ease-in-out infinite;">
-                <line x1="78" y1="6" x2="78" y2="22" stroke="#fde047" stroke-width="2" />
-                <rect x="68" y="20" width="20" height="5" rx="2" fill="#f59e0b" />
-                <ellipse cx="78" cy="44" rx="20" ry="18" fill="#ef4444" stroke="#fde047" stroke-width="2" />
-                <path d="M78 26 Q66 44 78 62 M78 26 Q90 44 78 62" stroke="#fde047" stroke-width="1.2" opacity="0.7" />
-                <rect x="68" y="61" width="20" height="5" rx="2" fill="#f59e0b" />
-                <line x1="78" y1="66" x2="78" y2="82" stroke="#fde047" stroke-width="2.5" stroke-linecap="round" />
+            <!-- 右侧：中国传统贺岁瑞狮（舞狮神兽）+ 红包 + 红灯笼 -->
+            <svg class="mascot-right" viewBox="0 0 135 130" fill="none">
+              <!-- 迷你摇曳红灯笼 -->
+              <g style="transform-origin:108px 8px;animation:animSway 2.6s ease-in-out infinite;">
+                <line x1="108" y1="4" x2="108" y2="16" stroke="#fde047" stroke-width="1.8" />
+                <ellipse cx="108" cy="30" rx="13" ry="12" fill="#ef4444" stroke="#fde047" stroke-width="1.6" />
+                <line x1="108" y1="42" x2="108" y2="54" stroke="#fde047" stroke-width="2" />
               </g>
-              <!-- 聚宝盆 + 金元宝 -->
-              <g style="animation:animFloat 2.4s ease-in-out infinite;">
-                <circle cx="26" cy="76" r="6" fill="#fde047" stroke="#b45309" stroke-width="1.1" />
-                <circle cx="38" cy="76" r="6" fill="#fde047" stroke="#b45309" stroke-width="1.1" />
-                <ellipse cx="32" cy="79" rx="10" ry="5" fill="#fef08a" stroke="#b45309" stroke-width="1.2" />
-                <path d="M16 81 C17 94, 24 98, 32 98 C40 98, 47 94, 48 81 Z" fill="#b45309" stroke="#fde047" stroke-width="1.5" />
+              <!-- Q版贺岁瑞狮神兽 -->
+              <g style="animation:animFloat 2.6s ease-in-out infinite;">
+                <!-- 金色蓬松狮鬃 -->
+                <circle cx="34" cy="64" r="11" fill="#fbbf24" stroke="#92400e" stroke-width="1.4" />
+                <circle cx="84" cy="64" r="11" fill="#fbbf24" stroke="#92400e" stroke-width="1.4" />
+                <circle cx="42" cy="46" r="10" fill="#fde047" stroke="#92400e" stroke-width="1.3" />
+                <circle cx="76" cy="46" r="10" fill="#fde047" stroke="#92400e" stroke-width="1.3" />
+                <circle cx="59" cy="38" r="11" fill="#fde047" stroke="#92400e" stroke-width="1.4" />
+                <!-- 瑞狮红金大头 -->
+                <rect x="35" y="44" width="48" height="42" rx="19" fill="#dc2626" stroke="#fde047" stroke-width="2" />
+                <!-- 额头金色瑞兽独角与眉纹 -->
+                <path d="M59 34 L54 45 H64 Z" fill="#fef08a" stroke="#b45309" stroke-width="1.2" />
+                <path d="M43 56 Q50 51 56 56" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M62 56 Q68 51 75 56" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" />
+                <!-- 大眼睛 -->
+                <circle cx="49" cy="63" r="5.5" fill="#ffffff" /><circle cx="50" cy="63" r="3" fill="#1f2937" />
+                <circle cx="69" cy="63" r="5.5" fill="#ffffff" /><circle cx="68" cy="63" r="3" fill="#1f2937" />
+                <!-- 喜庆圆鼻与笑口 -->
+                <ellipse cx="59" cy="71" rx="6" ry="4" fill="#fbbf24" stroke="#92400e" stroke-width="1.2" />
+                <path d="M48 77 Q59 85 70 77" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+                <!-- 瑞狮手捧大红包 -->
+                <rect x="45" y="88" width="28" height="32" rx="4" fill="#ef4444" stroke="#fde047" stroke-width="1.8" />
+                <path d="M45 96 Q59 104 73 96" stroke="#fde047" stroke-width="1.5" />
+                <circle cx="59" cy="103" r="5.5" fill="#fde047" />
+                <rect x="57" y="101" width="4" height="4" fill="#b91c1c" />
               </g>
-              <circle cx="24" cy="42" r="3" fill="#fde047" style="animation:animSparkle 1.8s ease-in-out infinite;" />
-              <circle cx="104" cy="78" r="2.5" fill="#fde047" style="animation:animSparkle 2.2s ease-in-out infinite;" />
             </svg>
 
             <svg class="festive-clouds" viewBox="0 0 860 26" fill="none" preserveAspectRatio="none">
@@ -1108,46 +1298,44 @@
             </svg>
           </div>
 
-          <!-- 3. 科幻科技风格：Q版赛博机甲 + 巡航星际飞船 + 悬浮无人机 + 全息频谱柱 -->
+          <!-- 3. 科幻星际风格：左 黑洞虫洞漩涡 + UFO飞碟牵引光束；右 星际战舰激光炮 + 科幻土星环星球 + 无人机 -->
           <div class="stage-layer stage-scifi">
-            <svg class="mascot-left" viewBox="0 0 120 120" fill="none" style="animation:animFloat 2.8s ease-in-out infinite;">
-              <circle cx="60" cy="58" r="46" stroke="rgba(34,211,238,0.22)" stroke-width="1.2" stroke-dasharray="6 4" style="transform-origin:60px 58px;animation:animSpin 16s linear infinite;" />
-              <line x1="60" y1="14" x2="60" y2="26" stroke="#22d3ee" stroke-width="2" />
-              <circle cx="60" cy="12" r="3.5" fill="#a855f7" style="animation:animSparkle 1.4s ease-in-out infinite;" />
-              <rect x="34" y="26" width="52" height="34" rx="11" fill="#0f172a" stroke="#22d3ee" stroke-width="2" />
-              <rect x="41" y="35" width="38" height="14" rx="6" fill="#082f49" stroke="#38bdf8" stroke-width="1.2" />
-              <rect x="47" y="40" width="9" height="4" rx="2" fill="#22d3ee" />
-              <rect x="64" y="40" width="9" height="4" rx="2" fill="#22d3ee" />
-              <path d="M36 64 H84 L89 96 H31 Z" fill="#1e293b" stroke="#6366f1" stroke-width="2" />
-              <circle cx="60" cy="80" r="8" fill="rgba(34,211,238,0.25)" stroke="#22d3ee" stroke-width="2" />
-              <circle cx="60" cy="80" r="3.5" fill="#67e8f9" style="animation:animSparkle 1.2s ease-in-out infinite;" />
-              <rect x="22" y="64" width="12" height="20" rx="5" fill="#0f172a" stroke="#22d3ee" stroke-width="1.5" />
-              <rect x="86" y="64" width="12" height="20" rx="5" fill="#0f172a" stroke="#22d3ee" stroke-width="1.5" />
-            </svg>
-
-            <svg class="mascot-right" viewBox="0 0 130 120" fill="none">
-              <circle cx="88" cy="24" r="2" fill="#38bdf8" style="animation:animSparkle 1.5s infinite;" />
-              <circle cx="24" cy="34" r="1.8" fill="#a855f7" style="animation:animSparkle 2.1s infinite;" />
-              <circle cx="106" cy="88" r="2.2" fill="#22d3ee" style="animation:animSparkle 1.9s infinite;" />
-              <!-- 巡航星际飞船 -->
-              <g style="animation:animShipCruise 4.2s ease-in-out infinite;">
-                <path d="M26 52 L6 46 L12 52 L6 58 Z" fill="#22d3ee" style="transform-origin:26px 52px;animation:animThruster 0.35s ease-in-out infinite;" />
-                <path d="M28 52 L14 49 L18 52 L14 55 Z" fill="#a855f7" />
-                <path d="M40 40 L28 24 L54 38 Z" fill="#6366f1" stroke="#38bdf8" stroke-width="1.2" />
-                <path d="M40 64 L28 80 L54 66 Z" fill="#6366f1" stroke="#38bdf8" stroke-width="1.2" />
-                <path d="M26 42 C48 34, 78 36, 98 52 C78 68, 48 70, 26 62 Z" fill="#0f172a" stroke="#22d3ee" stroke-width="2" />
-                <ellipse cx="66" cy="52" rx="11" ry="6.5" fill="rgba(34,211,238,0.35)" stroke="#67e8f9" stroke-width="1.5" />
+            <svg class="mascot-left" viewBox="0 0 130 130" fill="none">
+              <!-- 旋转黑洞/虫洞吸积盘 -->
+              <g style="transform-origin:62px 76px;animation:animSpin 12s linear infinite;">
+                <ellipse cx="62" cy="76" rx="44" ry="16" stroke="#a855f7" stroke-width="2" stroke-dasharray="12 6" opacity="0.8" />
+                <ellipse cx="62" cy="76" rx="32" ry="11" stroke="#22d3ee" stroke-width="1.8" opacity="0.9" />
               </g>
-              <!-- 迷你伴飞无人机 -->
-              <g style="animation:animFloat 2.1s ease-in-out infinite;">
-                <rect x="66" y="88" width="26" height="10" rx="5" fill="#0f172a" stroke="#a855f7" stroke-width="1.4" />
-                <circle cx="79" cy="93" r="3" fill="#22d3ee" />
-                <line x1="60" y1="86" x2="70" y2="86" stroke="#38bdf8" stroke-width="1.5" />
-                <line x1="88" y1="86" x2="98" y2="86" stroke="#38bdf8" stroke-width="1.5" />
+              <circle cx="62" cy="76" r="16" fill="#020617" stroke="#38bdf8" stroke-width="2" />
+              <circle cx="62" cy="76" r="10" fill="#000000" stroke="#a855f7" stroke-width="1.4" />
+              <!-- 悬停 UFO 飞碟与牵引光束 -->
+              <g style="animation:animFloat 2.4s ease-in-out infinite;">
+                <path d="M48 34 L36 62 H64 Z" fill="rgba(34,211,238,0.16)" />
+                <ellipse cx="50" cy="30" rx="22" ry="7" fill="#1e293b" stroke="#22d3ee" stroke-width="1.8" />
+                <path d="M38 28 C40 16, 60 16, 62 28 Z" fill="rgba(56,189,248,0.45)" stroke="#67e8f9" stroke-width="1.4" />
+                <circle cx="38" cy="30" r="2" fill="#facc15" /><circle cx="50" cy="32" r="2" fill="#a855f7" /><circle cx="62" cy="30" r="2" fill="#22d3ee" />
               </g>
             </svg>
 
-            <div class="scifi-hud-tag">SYS.ONLINE // LIVE CREDIT STREAM</div>
+            <svg class="mascot-right" viewBox="0 0 140 130" fill="none">
+              <!-- 科幻土星环星球 -->
+              <circle cx="100" cy="34" r="16" fill="#312e81" stroke="#a855f7" stroke-width="1.5" />
+              <ellipse cx="100" cy="34" rx="30" ry="7" stroke="#22d3ee" stroke-width="1.5" transform="rotate(-18 100 34)" />
+              <!-- 星际战舰 + 高能激光炮光束 -->
+              <g style="animation:animShipCruise 3.8s ease-in-out infinite;">
+                <!-- 激光炮发射光束 -->
+                <line x1="96" y1="66" x2="136" y2="58" stroke="#f43f5e" stroke-width="3" stroke-linecap="round" style="transform-origin:96px 66px;animation:animLaser 0.9s ease-in-out infinite;" />
+                <line x1="96" y1="66" x2="136" y2="58" stroke="#fde047" stroke-width="1.2" stroke-linecap="round" style="transform-origin:96px 66px;animation:animLaser 0.9s ease-in-out infinite;" />
+                <!-- 推进器尾焰 -->
+                <path d="M24 72 L4 66 L10 72 L4 78 Z" fill="#22d3ee" style="transform-origin:24px 72px;animation:animThruster 0.3s ease-in-out infinite;" />
+                <path d="M38 60 L26 44 L54 58 Z" fill="#6366f1" stroke="#38bdf8" stroke-width="1.2" />
+                <path d="M38 84 L26 100 L54 86 Z" fill="#6366f1" stroke="#38bdf8" stroke-width="1.2" />
+                <path d="M24 62 C48 54, 78 56, 98 70 C78 86, 48 88, 24 80 Z" fill="#0f172a" stroke="#22d3ee" stroke-width="2" />
+                <ellipse cx="66" cy="70" rx="11" ry="6" fill="rgba(34,211,238,0.38)" stroke="#67e8f9" stroke-width="1.5" />
+              </g>
+            </svg>
+
+            <div class="scifi-hud-tag">WARP.DRIVE // HYPERSPACE CREDIT STREAM</div>
             <div class="scifi-eq">
               <span style="animation-delay:0s"></span>
               <span style="animation-delay:0.2s"></span>
@@ -1157,6 +1345,64 @@
               <span style="animation-delay:0.55s"></span>
               <span style="animation-delay:0.25s"></span>
             </div>
+          </div>
+
+          <!-- 4. 萌宠治愈风格：左 Q版招财橘猫抱小鱼干 + 右 Q版微笑柴犬摇尾巴顶骨头爱心 -->
+          <div class="stage-layer stage-pet">
+            <svg class="mascot-left" viewBox="0 0 130 130" fill="none" style="animation:animFloat 2.8s ease-in-out infinite;">
+              <!-- 橘猫尾巴 -->
+              <path d="M32 98 C16 92, 16 74, 28 74" stroke="#fb923c" stroke-width="7" stroke-linecap="round" style="transform-origin:32px 98px;animation:animWag 2s ease-in-out infinite;" />
+              <!-- 圆滚滚身体 -->
+              <ellipse cx="65" cy="94" rx="28" ry="24" fill="#fdba74" stroke="#9a3412" stroke-width="1.8" />
+              <ellipse cx="65" cy="98" rx="16" ry="14" fill="#fff7ed" />
+              <!-- 尖尖猫耳 -->
+              <path d="M40 50 L44 26 L60 40 Z" fill="#fb923c" stroke="#9a3412" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M90 50 L86 26 L70 40 Z" fill="#fb923c" stroke="#9a3412" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M45 46 L47 33 L55 41 Z" fill="#fecdd3" />
+              <path d="M85 46 L83 33 L75 41 Z" fill="#fecdd3" />
+              <!-- 圆圆猫头 -->
+              <circle cx="65" cy="58" r="26" fill="#fdba74" stroke="#9a3412" stroke-width="1.8" />
+              <!-- 额头橘猫条纹 -->
+              <path d="M65 34 V42 M58 36 L60 42 M72 36 L70 42" stroke="#ea580c" stroke-width="2.4" stroke-linecap="round" />
+              <!-- 开心弯弯眼与粉脸蛋 -->
+              <circle cx="54" cy="58" r="3.4" fill="#451a03" /><circle cx="53" cy="57" r="1.1" fill="#ffffff" />
+              <circle cx="76" cy="58" r="3.4" fill="#451a03" /><circle cx="75" cy="57" r="1.1" fill="#ffffff" />
+              <ellipse cx="47" cy="64" rx="4.5" ry="2.8" fill="#fda4af" opacity="0.85" />
+              <ellipse cx="83" cy="64" rx="4.5" ry="2.8" fill="#fda4af" opacity="0.85" />
+              <path d="M61 63 Q65 67 69 63" stroke="#9a3412" stroke-width="2" stroke-linecap="round" />
+              <!-- 小肉垫抱着小鱼干 -->
+              <ellipse cx="65" cy="94" rx="13" ry="6" fill="#38bdf8" stroke="#0369a1" stroke-width="1.4" />
+              <path d="M77 94 L85 88 V100 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.4" stroke-linejoin="round" />
+              <circle cx="58" cy="93" r="1.5" fill="#ffffff" />
+              <circle cx="50" cy="92" r="6" fill="#fff7ed" stroke="#9a3412" stroke-width="1.5" />
+              <circle cx="80" cy="92" r="6" fill="#fff7ed" stroke="#9a3412" stroke-width="1.5" />
+            </svg>
+
+            <svg class="mascot-right" viewBox="0 0 130 130" fill="none" style="animation:animFloat 3.1s ease-in-out infinite;">
+              <!-- 漂浮粉色小爱心 -->
+              <path d="M28 34 C28 28, 36 27, 36 33 C36 39, 28 45, 28 45 C28 45, 20 39, 20 33 C20 27, 28 28, 28 34 Z" fill="#fb7185" style="animation:animSparkle 1.8s ease-in-out infinite;" />
+              <!-- 柴犬卷尾巴 -->
+              <path d="M94 94 C110 88, 110 70, 98 72" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" style="transform-origin:94px 94px;animation:animWag 1.7s ease-in-out infinite;" />
+              <!-- 柴犬身体 -->
+              <ellipse cx="66" cy="94" rx="26" ry="22" fill="#f59e0b" stroke="#78350f" stroke-width="1.8" />
+              <ellipse cx="66" cy="98" rx="15" ry="14" fill="#fffbeb" />
+              <!-- 柴犬耳朵 -->
+              <path d="M42 52 L46 28 L60 42 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M90 52 L86 28 L72 42 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round" />
+              <!-- 柴犬圆脸与白色双颊 -->
+              <circle cx="66" cy="58" r="26" fill="#f59e0b" stroke="#78350f" stroke-width="1.8" />
+              <path d="M42 62 C44 82, 88 82, 90 62 C82 62, 74 56, 66 56 C58 56, 50 62, 42 62 Z" fill="#fffbeb" />
+              <!-- 豆豆眉与笑眼 -->
+              <circle cx="56" cy="48" r="2.4" fill="#fffbeb" /><circle cx="76" cy="48" r="2.4" fill="#fffbeb" />
+              <path d="M52 58 Q56 53 60 58" stroke="#451a03" stroke-width="2.3" stroke-linecap="round" />
+              <path d="M72 58 Q76 53 80 58" stroke="#451a03" stroke-width="2.3" stroke-linecap="round" />
+              <ellipse cx="66" cy="63" rx="4" ry="2.8" fill="#451a03" />
+              <!-- 吐舌头微笑 -->
+              <path d="M62 68 Q66 77 70 68 Z" fill="#fb7185" stroke="#be123c" stroke-width="1" />
+              <!-- 脖子红领结 -->
+              <path d="M50 82 Q66 88 82 82" stroke="#f43f5e" stroke-width="4" stroke-linecap="round" />
+              <circle cx="66" cy="86" r="4" fill="#fde047" stroke="#b45309" stroke-width="1.2" />
+            </svg>
           </div>
         </div>
 
@@ -1516,7 +1762,17 @@
       document.querySelectorAll('#stylePicker .style-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.style === style);
       });
-      document.getElementById('brandIcon').textContent = style === 'festive' ? '福' : (style === 'scifi' ? '◈' : '¥');
+      const meta = {
+        minimal: { icon: '🌿', sub: '极简清新 · 开源版', tag: '🌿 清新专注' },
+        festive: { icon: '福', sub: '财神贺岁 · 招财版', tag: '🏮 招财进宝 · 瑞兽贺岁' },
+        scifi:   { icon: '◈', sub: '星际跃迁 · 时空版', tag: '🛸 HYPERSPACE // 曲速计费' },
+        pet:     { icon: '🐾', sub: '萌宠治愈 · 罐头版', tag: '🐾 萌宠陪你赚罐头钱' }
+      }[style] || { icon: '🌿', sub: '极简清新 · 开源版', tag: '🌿 清新专注' };
+      document.getElementById('brandIcon').textContent = meta.icon;
+      const subEl = document.getElementById('brandSub');
+      if (subEl) subEl.textContent = meta.sub;
+      const tagEl = document.getElementById('themeHeadTag');
+      if (tagEl) tagEl.textContent = meta.tag;
     }
 
     function switchTab(tabId) {
@@ -1721,7 +1977,7 @@
       } else {
         document.getElementById('startBtn').textContent = '⏸ 暂停计时';
         document.getElementById('resetBtn').style.display = 'inline-block';
-        if (status === 'working') { pill.className = 'pill'; pill.textContent = c.themeStyle === 'festive' ? '🏮 日进斗金中' : (c.themeStyle === 'scifi' ? '◈ 能量充能中' : '💰 搬砖赚钱中'); }
+        if (status === 'working') { pill.className = 'pill'; pill.textContent = c.themeStyle === 'festive' ? '🏮 日进斗金中' : (c.themeStyle === 'scifi' ? '◈ 曲速充能中' : (c.themeStyle === 'pet' ? '🐾 努力赚罐头中' : '🌿 清新专注中')); }
         else if (status === 'lunch') { pill.className = 'pill warn'; pill.textContent = '☕ 午休暂停计费'; }
         else if (status === 'done') { pill.className = 'pill idle'; pill.textContent = '🎉 今日已下班'; }
         else { pill.className = 'pill idle'; pill.textContent = '⏳ 未到上班时间'; }
@@ -2280,6 +2536,50 @@
       ctx.restore();
     }
 
+    function drawRedPacket(x, y, s, rot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.fillStyle = '#ef4444';
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1;
+      ctx.fillRect(-s * 0.7, -s, s * 1.4, s * 2);
+      ctx.strokeRect(-s * 0.7, -s, s * 1.4, s * 2);
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(0, -s * 0.15, s * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPaw(x, y, s, rot, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(0, s * 0.25, s * 0.65, s * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      [[-0.65, -0.35], [-0.22, -0.62], [0.22, -0.62], [0.65, -0.35]].forEach(([dx, dy]) => {
+        ctx.beginPath();
+        ctx.arc(dx * s, dy * s, s * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawHeart(x, y, s, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.3);
+      ctx.bezierCurveTo(-s, -s * 0.4, -s * 0.5, -s * 1.1, 0, -s * 0.4);
+      ctx.bezierCurveTo(s * 0.5, -s * 1.1, s, -s * 0.4, 0, s * 0.3);
+      ctx.fill();
+      ctx.restore();
+    }
+
     function animateCanvas() {
       const style = (store && store.config && store.config.themeStyle) || 'minimal';
       if (canvas.width !== canvas.parentElement.clientWidth && canvas.parentElement.clientWidth > 0) {
@@ -2288,68 +2588,87 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       if (style === 'minimal') {
-        particles.forEach((p, i) => {
-          p.x += p.vx * 0.55;
-          p.y += (p.vy - 0.6) * 0.45;
-          if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-          if (p.y < 0 || p.y > canvas.height) p.vy = 1.2 - p.vy;
-
-          ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
+        // 极简清新：柔和晨光柔焦微尘（无杂乱连线）
+        particles.forEach((p, idx) => {
+          p.x += p.vx * 0.35;
+          p.y -= 0.18 + (p.r * 0.06);
+          if (p.x < -10) p.x = canvas.width + 10;
+          if (p.x > canvas.width + 10) p.x = -10;
+          if (p.y < -12) { p.y = canvas.height + 12; p.x = Math.random() * canvas.width; }
+          ctx.fillStyle = idx % 2 === 0 ? 'rgba(52, 211, 153, 0.18)' : 'rgba(56, 189, 248, 0.14)';
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.r * 2.2, 0, Math.PI * 2);
           ctx.fill();
-
-          for (let j = i + 1; j < particles.length; j++) {
-            const q = particles[j];
-            const dist = Math.hypot(p.x - q.x, p.y - q.y);
-            if (dist < 105) {
-              ctx.strokeStyle = `rgba(148, 163, 184, ${(1 - dist / 105) * 0.22})`;
-              ctx.lineWidth = 0.8;
-              ctx.beginPath();
-              ctx.moveTo(p.x, p.y);
-              ctx.lineTo(q.x, q.y);
-              ctx.stroke();
-            }
-          }
         });
       } else if (style === 'festive') {
-        particles.forEach(p => {
-          p.y += p.vy * 0.7;
-          p.x += Math.sin(p.y * 0.02) * 0.45;
+        // 中国喜庆：金元宝 + 古铜钱 + 红包雨
+        particles.forEach((p, idx) => {
+          p.y += p.vy * 0.75;
+          p.x += Math.sin(p.y * 0.02) * 0.48;
           p.rot += p.vrot;
-          if (p.y > canvas.height + 14) { p.y = -12; p.x = Math.random() * canvas.width; }
+          if (p.y > canvas.height + 16) { p.y = -14; p.x = Math.random() * canvas.width; }
 
-          if (p.kind === 'a') {
-            drawMiniIngot(p.x, p.y, 5.5, p.rot * 0.4);
+          if (idx % 3 === 0) {
+            drawMiniIngot(p.x, p.y, 5.8, p.rot * 0.35);
+          } else if (idx % 3 === 1) {
+            drawRedPacket(p.x, p.y, 4.6, p.rot * 0.25);
           } else {
             ctx.save();
             ctx.translate(p.x, p.y);
             ctx.rotate(p.rot);
-            ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
-            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = 'rgba(253, 224, 71, 0.72)';
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
-            ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+            ctx.arc(0, 0, 4.8, 0, Math.PI * 2);
             ctx.stroke();
-            ctx.strokeRect(-1.6, -1.6, 3.2, 3.2);
+            ctx.strokeRect(-1.7, -1.7, 3.4, 3.4);
             ctx.restore();
           }
         });
       } else if (style === 'scifi') {
-        particles.forEach(p => {
-          p.x += 1.4 + p.r * 0.4;
-          p.y -= 0.25;
-          if (p.x > canvas.width + 20) { p.x = -20; p.y = Math.random() * canvas.height; }
-          if (p.y < -10) p.y = canvas.height + 10;
-
-          const grad = ctx.createLinearGradient(p.x - 18, p.y, p.x, p.y);
+        // 科幻星际：时空穿梭曲速星轨 + 高能激光脉冲
+        const cx = canvas.width * 0.5;
+        const cy = canvas.height * 0.45;
+        particles.forEach((p, idx) => {
+          const dx = p.x - cx;
+          const dy = p.y - cy;
+          const dist = Math.max(12, Math.hypot(dx, dy));
+          const speed = 1.6 + (dist / 90) * 1.4;
+          p.x += (dx / dist) * speed;
+          p.y += (dy / dist) * speed;
+          if (p.x < -30 || p.x > canvas.width + 30 || p.y < -30 || p.y > canvas.height + 30) {
+            p.x = cx + (Math.random() - 0.5) * 140;
+            p.y = cy + (Math.random() - 0.5) * 80;
+          }
+          const tail = 14 + dist * 0.09;
+          const tx = p.x - (dx / dist) * tail;
+          const ty = p.y - (dy / dist) * tail;
+          const grad = ctx.createLinearGradient(tx, ty, p.x, p.y);
           grad.addColorStop(0, 'rgba(34, 211, 238, 0)');
-          grad.addColorStop(1, p.kind === 'a' ? 'rgba(34, 211, 238, 0.55)' : 'rgba(168, 85, 247, 0.55)');
+          grad.addColorStop(1, idx % 5 === 0 ? 'rgba(244, 63, 94, 0.75)' : (idx % 2 === 0 ? 'rgba(34, 211, 238, 0.7)' : 'rgba(168, 85, 247, 0.7)'));
           ctx.strokeStyle = grad;
-          ctx.lineWidth = p.r * 0.6;
+          ctx.lineWidth = idx % 5 === 0 ? 1.8 : 1.2;
           ctx.beginPath();
-          ctx.moveTo(p.x - 18, p.y + 3);
+          ctx.moveTo(tx, ty);
           ctx.lineTo(p.x, p.y);
           ctx.stroke();
+        });
+      } else if (style === 'pet') {
+        // 萌宠治愈：漂浮猫爪印 + 粉色小爱心 + 奶油小星星
+        particles.forEach((p, idx) => {
+          p.y -= 0.45 + p.r * 0.12;
+          p.x += Math.sin(p.y * 0.025) * 0.4;
+          if (p.y < -16) { p.y = canvas.height + 16; p.x = Math.random() * canvas.width; }
+          if (idx % 3 === 0) {
+            drawPaw(p.x, p.y, 5.2, Math.sin(p.y * 0.02) * 0.3, 'rgba(251, 146, 60, 0.32)');
+          } else if (idx % 3 === 1) {
+            drawHeart(p.x, p.y, 6, 'rgba(251, 113, 133, 0.35)');
+          } else {
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.45)';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
         });
       }
 
@@ -2366,6 +2685,9 @@
         } else if (style === 'scifi') {
           ctx.fillStyle = i % 2 ? '#22d3ee' : '#a855f7';
           ctx.fillRect(b.x, b.y, b.size, b.size);
+        } else if (style === 'pet') {
+          if (i % 2 === 0) drawHeart(b.x, b.y, b.size * 1.3, '#fb7185');
+          else drawPaw(b.x, b.y, b.size * 1.1, b.life * 2, '#fb923c');
         } else {
           ctx.strokeStyle = '#10b981';
           ctx.lineWidth = 1.2;
@@ -2389,13 +2711,43 @@
       document.getElementById('histDate').value = todayStr();
       syncHistCatSelect();
       renderCategoryChips();
-      store = await window.salaryAPI.loadStore();
-      window.salaryAPI.onStoreUpdated((updated) => {
-        store = updated;
-        renderTodayTick();
-        renderTodayTxList();
-      });
-      window.salaryAPI.onNavigateTab((tab) => switchTab(tab));
+      if (window.salaryAPI) {
+        store = await window.salaryAPI.loadStore();
+        window.salaryAPI.onStoreUpdated((updated) => {
+          store = updated;
+          renderTodayTick();
+          renderTodayTxList();
+        });
+        window.salaryAPI.onNavigateTab((tab) => switchTab(tab));
+      } else {
+        const qTheme = new URLSearchParams(location.search).get('previewTheme') || 'minimal';
+        const today = todayStr();
+        window.salaryAPI = {
+          saveStore: async () => ({ ok: true }),
+          toggleWidget: async () => ({ ok: true }),
+          exportCSV: async () => ({ ok: true }),
+          exportJSON: async () => ({ ok: true })
+        };
+        store = {
+          config: {
+            salaryMin: 18000, salaryMax: 22000, workStart: '09:00', lunchStart: '12:00', lunchEnd: '13:30', workEnd: '18:30', workDays: 21.75,
+            fixedItems: [
+              { id: 'fix_rent', name: '房租 / 房贷', category: '房租房贷', amount: 3500, enabled: true },
+              { id: 'fix_util', name: '水电燃气宽带', category: '居家账单', amount: 500, enabled: true },
+              { id: 'fix_sub', name: '长期自动续费会员', category: '长期订阅', amount: 68, enabled: true }
+            ],
+            countMode: 'schedule', displayMode: 'net', themeStyle: qTheme, privacy: false, demoMode: true,
+            overtimePaid: true, overtimeRateType: 'multiplier', overtimeMultiplier: 1.5, overtimeHourly: 120, overtimeMaxHours: 3
+          },
+          session: { date: today, started: true, checkinTs: Date.now() - 4 * 3600 * 1000, overtimeActive: false, overtimeStartTs: null, overtimeAccumSec: 0 },
+          transactions: [
+            { id: 'p1', date: today, type: 'expense', category: '🍜 餐饮', amount: 28, note: '午饭+拿铁' },
+            { id: 'p2', date: today, type: 'expense', category: '🎫 会员/订阅', amount: 15, note: 'QQ会员单月' },
+            { id: 'p3', date: today, type: 'income', category: '🎁 奖金/报销', amount: 50, note: '下午茶红包' }
+          ],
+          dailySnapshots: {}
+        };
+      }
       renderTodayTick();
       renderTodayTxList();
       syncSettingsUI();
