@@ -54,20 +54,20 @@
       transition: all 0.25s ease;
     }
 
-    /* 主题 1：极简直观 */
+    /* 主题 1：极简纯白 */
     .widget.theme-minimal {
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid rgba(15, 23, 42, 0.1);
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
-      color: #0f172a;
+      background: #ffffff;
+      border: 1px solid rgba(17, 24, 39, 0.12);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+      color: #111827;
     }
     .widget.theme-minimal .status-wrap,
-    .widget.theme-minimal .sub-tag { color: #64748b; }
-    .widget.theme-minimal .amount { color: #059669; }
-    .widget.theme-minimal .bar { background: #e2e8f0; }
-    .widget.theme-minimal .bar-fill { background: #10b981; }
-    .widget.theme-minimal .mini-btn { background: #f1f5f9; color: #334155; }
-    .widget.theme-minimal .mini-btn:hover { background: #dcfce7; color: #059669; }
+    .widget.theme-minimal .sub-tag { color: #71717a; }
+    .widget.theme-minimal .amount { color: #111827; }
+    .widget.theme-minimal .bar { background: #f4f4f5; }
+    .widget.theme-minimal .bar-fill { background: #18181b; }
+    .widget.theme-minimal .mini-btn { background: #ffffff; color: #52525b; border: 1px solid rgba(17, 24, 39, 0.1); }
+    .widget.theme-minimal .mini-btn:hover { background: #111827; color: #ffffff; }
 
     /* 主题 2：喜庆中国风 */
     .widget.theme-festive {
@@ -269,10 +269,7 @@
 </head>
 <body>
   <div class="widget theme-minimal" id="widget">
-    <!-- 极简细线条流动波纹 -->
-    <svg class="minimal-bg-wave" viewBox="0 0 288 18" fill="none">
-      <path d="M0 10 Q36 2 72 10 T144 10 T216 10 T288 10" stroke="#10b981" stroke-width="1" stroke-linecap="round" />
-    </svg>
+    <!-- 极简纯白：无多余线条 -->
 
     <div class="top-row">
       <div class="status-wrap">
@@ -280,7 +277,7 @@
         <span id="statusLabel">今日净赚</span>
       </div>
       <div class="actions">
-        <button class="mini-btn" id="themeCycleBtn" title="切换外观：简约 / 喜庆 / 科幻">🎨</button>
+        <button class="mini-btn" id="themeCycleBtn" title="切换外观：极简 / 喜庆 / 科幻 / 萌宠">🎨</button>
         <button class="mini-btn" id="quickAddBtn" title="快速记一笔">＋</button>
         <button class="mini-btn" id="privacyBtn" title="隐私模糊">🙈</button>
         <button class="mini-btn" id="openMainBtn" title="展开主面板">↗</button>
@@ -290,12 +287,11 @@
     <div class="main-row">
       <div class="amount-wrap">
         <div class="mascot-slot">
-          <!-- 1. 极简：细线条时钟轮廓 -->
+          <!-- 1. 极简纯白：极少细线时钟轮廓 -->
           <svg class="mascot-svg mascot-minimal" viewBox="0 0 36 36" fill="none">
-            <circle cx="18" cy="18" r="13" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2" style="transform-origin:18px 18px;animation:spinSlow 18s linear infinite;" />
-            <circle cx="18" cy="18" r="9.5" stroke="#10b981" stroke-width="1.4" />
-            <line x1="18" y1="18" x2="18" y2="12" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round" />
-            <line x1="18" y1="18" x2="22.5" y2="18" stroke="#10b981" stroke-width="1.4" stroke-linecap="round" style="transform-origin:18px 18px;animation:spinSlow 6s linear infinite;" />
+            <circle cx="18" cy="18" r="11" stroke="#111827" stroke-width="1" opacity="0.85" />
+            <line x1="18" y1="18" x2="18" y2="11.5" stroke="#111827" stroke-width="1.2" stroke-linecap="round" />
+            <line x1="18" y1="18" x2="23" y2="18" stroke="#71717a" stroke-width="1" stroke-linecap="round" style="transform-origin:18px 18px;animation:spinSlow 8s linear infinite;" />
           </svg>
           <!-- 2. 喜庆：Q版金元宝 -->
           <svg class="mascot-svg mascot-festive" viewBox="0 0 36 36" fill="none">
@@ -446,7 +442,7 @@
       el.amount.classList.toggle('neg', showVal < 0);
 
       el.dot.className = 'dot' + (isOtActive ? ' warn' : (status === 'lunch' ? ' warn' : (status === 'idle' ? ' idle' : '')));
-      const prefix = style === 'festive' ? '🏮 ' : (style === 'scifi' ? '◈ ' : (style === 'pet' ? '🐾 ' : '🌿 '));
+      const prefix = style === 'festive' ? '🏮 ' : (style === 'scifi' ? '◈ ' : (style === 'pet' ? '🐾 ' : '◯ '));
       el.statusLabel.textContent = prefix + (isOtActive
         ? (c.overtimePaid ? (otCapReached ? '加班已封顶' : '有偿加班中') : '无偿加班中')
         : (c.displayMode === 'net'
