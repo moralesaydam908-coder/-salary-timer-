@@ -1,10 +1,13 @@
-name: 自动打包 Windows 和 Mac 安装包
+name: 自动打包并生成直链下载 (Windows & Mac)
 
 on:
   push:
     branches: [ main, master ]
     tags: [ 'v*' ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-windows:
@@ -21,11 +24,16 @@ jobs:
         run: npm install
       - name: 打包 Windows 安装包
         run: npx electron-builder --win --publish never
-      - name: 上传 Windows 安装包
+      - name: 规范文件名（方便直链下载）
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist/*.exe | Select-Object -First 1
+          Copy-Item $exe.FullName dist/SalaryTimer-Windows-Setup.exe
+      - name: 暂存 Windows 安装包
         uses: actions/upload-artifact@v4
         with:
-          name: 薪酬计时器-Windows安装包
-          path: dist/*.exe
+          name: win-installer
+          path: dist/SalaryTimer-Windows-Setup.exe
 
   build-mac:
     name: 打包 Mac (.dmg)
@@ -41,8 +49,35 @@ jobs:
         run: npm install
       - name: 打包 Mac 安装包
         run: npx electron-builder --mac --publish never
-      - name: 上传 Mac 安装包
+      - name: 规范文件名（方便直链下载）
+        run: cp dist/*.dmg dist/SalaryTimer-Mac-AppleSilicon.dmg
+      - name: 暂存 Mac 安装包
         uses: actions/upload-artifact@v4
         with:
-          name: 薪酬计时器-Mac安装包
-          path: dist/*.dmg
+          name: mac-installer
+          path: dist/SalaryTimer-Mac-AppleSilicon.dmg
+
+  publish-release:
+    name: 生成公开直链下载 (Release)
+    needs: [build-windows, build-mac]
+    runs-on: ubuntu-latest
+    steps:
+      - name: 下载 Windows 安装包
+        uses: actions/download-artifact@v4
+        with:
+          name: win-installer
+          path: release-files
+      - name: 下载 Mac 安装包
+        uses: actions/download-artifact@v4
+        with:
+          name: mac-installer
+          path: release-files
+      - name: 发布公开直链下载
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: 薪酬计时器 v1.0.0（含下班倒计时与加班计薪）
+          make_latest: true
+          files: |
+            release-files/SalaryTimer-Windows-Setup.exe
+            release-files/SalaryTimer-Mac-AppleSilicon.dmg
