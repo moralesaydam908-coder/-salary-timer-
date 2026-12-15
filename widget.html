@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>薪酬悬浮窗</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      user-select: none;
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes swayGentle {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+    @keyframes flameFlicker {
+      0%, 100% { opacity: 0.95; transform: scaleY(1); }
+      50% { opacity: 0.5; transform: scaleY(0.75); }
+    }
+    @keyframes scanSweep {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(340%); }
+    }
+    @keyframes lineFlow {
+      0% { stroke-dashoffset: 60; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes spinSlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .widget {
+      width: 288px;
+      height: 96px;
+      margin: 8px;
+      border-radius: 18px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      -webkit-app-region: drag;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    /* 主题 1：极简直观 */
+    .widget.theme-minimal {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
+      color: #0f172a;
+    }
+    .widget.theme-minimal .status-wrap,
+    .widget.theme-minimal .sub-tag { color: #64748b; }
+    .widget.theme-minimal .amount { color: #059669; }
+    .widget.theme-minimal .bar { background: #e2e8f0; }
+    .widget.theme-minimal .bar-fill { background: #10b981; }
+    .widget.theme-minimal .mini-btn { background: #f1f5f9; color: #334155; }
+    .widget.theme-minimal .mini-btn:hover { background: #dcfce7; color: #059669; }
+
+    /* 主题 2：喜庆中国风 */
+    .widget.theme-festive {
+      background: linear-gradient(135deg, #9b1c1c 0%, #b91c1c 55%, #7f1d1d 100%);
+      border: 1.5px solid #f59e0b;
+      box-shadow: 0 12px 28px rgba(127, 29, 29, 0.45), inset 0 0 16px rgba(251, 191, 36, 0.18);
+      color: #fef3c7;
+    }
+    .widget.theme-festive .status-wrap,
+    .widget.theme-festive .sub-tag { color: #fde68a; }
+    .widget.theme-festive .amount {
+      color: #fde047;
+      text-shadow: 0 2px 10px rgba(251, 191, 36, 0.35);
+    }
+    .widget.theme-festive .bar { background: rgba(254, 243, 199, 0.2); }
+    .widget.theme-festive .bar-fill { background: linear-gradient(90deg, #f59e0b, #fde047); }
+    .widget.theme-festive .mini-btn { background: rgba(254, 243, 199, 0.16); color: #fef3c7; }
+    .widget.theme-festive .mini-btn:hover { background: rgba(251, 191, 36, 0.32); color: #fff; }
+
+    /* 主题 3：科幻科技感 */
+    .widget.theme-scifi {
+      background: linear-gradient(145deg, rgba(6, 11, 25, 0.95), rgba(13, 24, 48, 0.95));
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.24), inset 0 0 14px rgba(139, 92, 246, 0.16);
+      color: #e0f2fe;
+      border-radius: 14px;
+    }
+    .widget.theme-scifi::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 60px;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.14), transparent);
+      animation: scanSweep 3.8s linear infinite;
+      pointer-events: none;
+    }
+    .widget.theme-scifi .status-wrap,
+    .widget.theme-scifi .sub-tag { color: #7dd3fc; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .widget.theme-scifi .amount {
+      color: #22d3ee;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      text-shadow: 0 0 12px rgba(34, 211, 238, 0.65);
+    }
+    .widget.theme-scifi .bar { background: rgba(34, 211, 238, 0.14); }
+    .widget.theme-scifi .bar-fill { background: linear-gradient(90deg, #06b6d4, #a855f7); box-shadow: 0 0 8px #22d3ee; }
+    .widget.theme-scifi .mini-btn { background: rgba(34, 211, 238, 0.14); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.28); }
+    .widget.theme-scifi .mini-btn:hover { background: rgba(34, 211, 238, 0.3); color: #fff; }
+
+    /* 悬浮窗主题卡通动画徽章 */
+    .mascot-slot {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mascot-svg { display: none; width: 34px; height: 34px; }
+    .theme-minimal .mascot-minimal { display: block; }
+    .theme-festive .mascot-festive { display: block; animation: swayGentle 2.4s ease-in-out infinite; }
+    .theme-scifi .mascot-scifi { display: block; animation: floatBob 2s ease-in-out infinite; }
+
+    .minimal-bg-wave {
+      display: none;
+      position: absolute;
+      left: 0;
+      bottom: 8px;
+      width: 100%;
+      height: 18px;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .theme-minimal .minimal-bg-wave { display: block; }
+    .minimal-bg-wave path {
+      stroke-dasharray: 60;
+      animation: lineFlow 4s linear infinite;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+    }
+    .dot.warn { background: #f59e0b; }
+    .dot.idle { background: #60a5fa; box-shadow: none; }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      -webkit-app-region: no-drag;
+    }
+
+    .mini-btn {
+      border: none;
+      width: 24px;
+      height: 22px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .amount-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .amount {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      transition: filter 0.15s ease;
+    }
+
+    .amount.neg { color: #f87171 !important; text-shadow: none !important; }
+    .widget.theme-festive .amount.neg { color: #fecaca !important; }
+
+    .sub-tag {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: filter 0.15s ease;
+    }
+
+    .privacy .amount,
+    .privacy .sub-tag { filter: blur(7px); }
+
+    .bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s linear;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget theme-minimal" id="widget">
+    <!-- 极简细线条流动波纹 -->
+    <svg class="minimal-bg-wave" viewBox="0 0 288 18" fill="none">
+      <path d="M0 10 Q36 2 72 10 T144 10 T216 10 T288 10" stroke="#10b981" stroke-width="1" stroke-linecap="round" />
+    </svg>
+
+    <div class="top-row">
+      <div class="status-wrap">
+        <span class="dot" id="dot"></span>
+        <span id="statusLabel">今日净赚</span>
+      </div>
+      <div class="actions">
+        <button class="mini-btn" id="themeCycleBtn" title="切换外观：简约 / 喜庆 / 科幻">🎨</button>
+        <button class="mini-btn" id="quickAddBtn" title="快速记一笔">＋</button>
+        <button class="mini-btn" id="privacyBtn" title="隐私模糊">🙈</button>
+        <button class="mini-btn" id="openMainBtn" title="展开主面板">↗</button>
+      </div>
+    </div>
+
+    <div class="main-row">
+      <div class="amount-wrap">
+        <div class="mascot-slot">
+          <!-- 1. 极简：细线条时钟轮廓 -->
+          <svg class="mascot-svg mascot-minimal" viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="13" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2" style="transform-origin:18px 18px;animation:spinSlow 18s linear infinite;" />
+            <circle cx="18" cy="18" r="9.5" stroke="#10b981" stroke-width="1.4" />
+            <line x1="18" y1="18" x2="18" y2="12" stroke="#0f172a" stroke-width="1.4" stroke-linecap="round" />
+            <line x1="18" y1="18" x2="22.5" y2="18" stroke="#10b981" stroke-width="1.4" stroke-linecap="round" style="transform-origin:18px 18px;animation:spinSlow 6s linear infinite;" />
+          </svg>
+          <!-- 2. 喜庆：Q版金元宝 -->
+          <svg class="mascot-svg mascot-festive" viewBox="0 0 36 36" fill="none">
+            <ellipse cx="18" cy="17" rx="8" ry="5.5" fill="#fde047" stroke="#b45309" stroke-width="1.2" />
+            <path d="M5 17 C6 25, 11 28, 18 28 C25 28, 30 25, 31 17 C27 20, 23 21, 18 21 C13 21, 9 20, 5 17 Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.2" />
+            <path d="M13 15 Q18 12 23 15" stroke="#fffbeb" stroke-width="1.4" stroke-linecap="round" />
+            <circle cx="9" cy="10" r="1.5" fill="#fde047" />
+            <circle cx="28" cy="9" r="1.2" fill="#fde047" />
+          </svg>
+          <!-- 3. 科幻：Q版迷你飞船 -->
+          <svg class="mascot-svg mascot-scifi" viewBox="0 0 36 36" fill="none">
+            <path d="M18 4 C23 10, 25 16, 24 23 L12 23 C11 16, 13 10, 18 4 Z" fill="#0f172a" stroke="#22d3ee" stroke-width="1.5" />
+            <circle cx="18" cy="14" r="3.5" fill="#22d3ee" fill-opacity="0.35" stroke="#67e8f9" stroke-width="1.2" />
+            <path d="M12 19 L7 24 L12 23 Z" fill="#6366f1" />
+            <path d="M24 19 L29 24 L24 23 Z" fill="#6366f1" />
+            <path d="M15 24 L18 32 L21 24 Z" fill="#22d3ee" style="transform-origin:18px 24px;animation:flameFlicker 0.45s ease-in-out infinite;" />
+          </svg>
+        </div>
+        <div class="amount" id="amount">¥0.00</div>
+      </div>
+      <div class="sub-tag" id="subTag">等待打卡</div>
+    </div>
+
+    <div class="bar">
+      <div class="bar-fill" id="barFill"></div>
+    </div>
+  </div>
+
+  <script>
+    let store = null;
+    const THEMES = ['minimal', 'festive', 'scifi'];
+
+    const el = {
+      widget: document.getElementById('widget'),
+      dot: document.getElementById('dot'),
+      statusLabel: document.getElementById('statusLabel'),
+      amount: document.getElementById('amount'),
+      subTag: document.getElementById('subTag'),
+      barFill: document.getElementById('barFill')
+    };
+
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function timeToSec(str) {
+      const [h, m] = (str || '09:00').split(':').map(Number);
+      return (h || 0) * 3600 + (m || 0) * 60;
+    }
+
+    function calcEffectiveSeconds(fromSec, toSec, lStart, lEnd) {
+      if (toSec <= fromSec) return 0;
+      const overlap = Math.max(0, Math.min(toSec, lEnd) - Math.max(fromSec, lStart));
+      return Math.max(0, (toSec - fromSec) - overlap);
+    }
+
+    function computeToday() {
+      if (!store) return;
+      const c = store.config;
+      const s = store.session || {};
+      const today = todayStr();
+      const style = c.themeStyle || 'minimal';
+
+      el.widget.className = `widget theme-${style}` + (c.privacy ? ' privacy' : '');
+
+      const start = timeToSec(c.workStart);
+      const lStart = timeToSec(c.lunchStart);
+      const lEnd = timeToSec(c.lunchEnd);
+      const end = timeToSec(c.workEnd);
+      const totalWorkSec = Math.max(60, (end - start) - Math.max(0, lEnd - lStart));
+
+      const sMid = ((Number(c.salaryMin) || 0) + (Number(c.salaryMax) || Number(c.salaryMin) || 0)) / 2;
+      const days = Math.max(1, Number(c.workDays) || 21.75);
+      const secRate = (sMid / days) / totalWorkSec;
+
+      const fixedMonthly = (c.fixedItems || []).filter(i => i.enabled !== false).reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
+      const fixedDaily = fixedMonthly / days;
+
+      let todayExp = 0;
+      let todayExtraInc = 0;
+      (store.transactions || []).forEach(t => {
+        if (t.date === today) {
+          if (t.type === 'expense') todayExp += Number(t.amount) || 0;
+          if (t.type === 'income') todayExtraInc += Number(t.amount) || 0;
+        }
+      });
+
+      const isStarted = (s.date === today && s.started) || c.demoMode;
+      let workedSec = 0;
+      let status = 'idle';
+      let remainToEndSec = 0;
+
+      let now = new Date();
+      if (c.demoMode) {
+        const secTick = (Date.now() / 1000) % 3600;
+        now = new Date();
+        now.setHours(14, 25, Math.floor(secTick % 60), Math.floor((secTick * 1000) % 1000));
+      }
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
+      remainToEndSec = Math.max(0, end - nowSec);
+
+      if (isStarted) {
+        let startSec = start;
+        if (c.countMode === 'checkin' && s.checkinTs && !c.demoMode) {
+          const d = new Date(s.checkinTs);
+          startSec = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+        }
+        if (nowSec < startSec) { status = 'idle'; workedSec = 0; }
+        else if (nowSec >= lStart && nowSec < lEnd) { status = 'lunch'; workedSec = calcEffectiveSeconds(startSec, lStart, lStart, lEnd); }
+        else if (nowSec >= end) { status = 'done'; workedSec = calcEffectiveSeconds(startSec, end, lStart, lEnd); }
+        else { status = 'working'; workedSec = calcEffectiveSeconds(startSec, nowSec, lStart, lEnd); }
+      }
+
+      // 加班时长与加班薪资（含无偿/有偿与每日上限判断）
+      const isSameDay = s.date === today;
+      const isOtActive = isSameDay && !!s.overtimeActive && !!s.overtimeStartTs;
+      const otSec = (isSameDay ? (Number(s.overtimeAccumSec) || 0) : 0)
+        + (isOtActive ? Math.max(0, (Date.now() - s.overtimeStartTs) / 1000) : 0);
+      const maxOtHours = Math.max(0, Number(c.overtimeMaxHours) || 0);
+      const billableOtSec = maxOtHours > 0 ? Math.min(otSec, maxOtHours * 3600) : otSec;
+      const otCapReached = maxOtHours > 0 && otSec >= maxOtHours * 3600;
+      const normalHourly = secRate * 3600;
+      const otHourly = c.overtimePaid
+        ? (c.overtimeRateType === 'fixed' ? (Number(c.overtimeHourly) || 0) : normalHourly * (Number(c.overtimeMultiplier) || 1.5))
+        : 0;
+      const overtimeEarned = c.overtimePaid ? (billableOtSec / 3600) * otHourly : 0;
+
+      const baseEarned = workedSec * secRate;
+      const totalIncome = baseEarned + overtimeEarned + todayExtraInc;
+      const totalCost = fixedDaily + todayExp;
+      const net = totalIncome - totalCost;
+
+      const showVal = c.displayMode === 'net' ? net : totalIncome;
+      const sign = showVal < 0 ? '-' : (c.displayMode === 'net' && showVal > 0 ? '+' : '');
+      el.amount.textContent = `${sign}¥${Math.abs(showVal).toFixed(2)}`;
+      el.amount.classList.toggle('neg', showVal < 0);
+
+      el.dot.className = 'dot' + (isOtActive ? ' warn' : (status === 'lunch' ? ' warn' : (status === 'idle' ? ' idle' : '')));
+      const prefix = style === 'festive' ? '🏮 ' : (style === 'scifi' ? '◈ ' : '');
+      el.statusLabel.textContent = prefix + (isOtActive
+        ? (c.overtimePaid ? (otCapReached ? '加班已封顶' : '有偿加班中') : '无偿加班中')
+        : (c.displayMode === 'net'
+          ? (c.demoMode ? '今日净赚(模拟)' : '今日净赚')
+          : (c.demoMode ? '今日总收入(模拟)' : '今日总收入')));
+
+      if (!isStarted && !isOtActive && otSec <= 0) {
+        el.subTag.textContent = '点 ↗ 打卡上班';
+        el.barFill.style.width = '0%';
+      } else if (isOtActive) {
+        const otH = Math.floor(otSec / 3600);
+        const otM = Math.floor((otSec % 3600) / 60);
+        const otLabel = otH > 0 ? `${otH}h${otM}m` : `${otM}m`;
+        el.barFill.style.width = '100%';
+        el.subTag.textContent = c.overtimePaid
+          ? `加班 ${otLabel} +¥${overtimeEarned.toFixed(0)}`
+          : `无偿加班 ${otLabel}`;
+      } else {
+        const pct = Math.min(100, (workedSec / totalWorkSec) * 100);
+        el.barFill.style.width = `${pct.toFixed(1)}%`;
+        if (remainToEndSec > 0 && status !== 'done') {
+          const rh = Math.floor(remainToEndSec / 3600);
+          const rm = Math.floor((remainToEndSec % 3600) / 60);
+          el.subTag.textContent = `距下班 ${rh}h${String(rm).padStart(2, '0')}m`;
+        } else {
+          el.subTag.textContent = net >= 0
+            ? (style === 'festive' ? `日进斗金 · 销¥${todayExp.toFixed(0)}` : `已下班 · 销¥${todayExp.toFixed(0)}`)
+            : `差 ¥${Math.abs(net).toFixed(0)} 回本`;
+        }
+      }
+    }
+
+    document.getElementById('openMainBtn').addEventListener('click', () => window.salaryAPI.openMain('today'));
+    document.getElementById('quickAddBtn').addEventListener('click', () => window.salaryAPI.openMain('today'));
+    document.getElementById('privacyBtn').addEventListener('click', async () => {
+      if (!store) return;
+      store.config.privacy = !store.config.privacy;
+      await window.salaryAPI.saveStore(store);
+    });
+    document.getElementById('themeCycleBtn').addEventListener('click', async () => {
+      if (!store) return;
+      const cur = store.config.themeStyle || 'minimal';
+      store.config.themeStyle = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+      await window.salaryAPI.saveStore(store);
+    });
+
+    (async () => {
+      store = await window.salaryAPI.loadStore();
+      window.salaryAPI.onStoreUpdated((updated) => {
+        store = updated;
+        computeToday();
+      });
+      computeToday();
+      setInterval(computeToday, 200);
+    })();
+  </script>
+</body>
+</html>

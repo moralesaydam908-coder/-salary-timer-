@@ -1,0 +1,48 @@
+name: 自动打包 Windows 和 Mac 安装包
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    name: 打包 Windows (.exe)
+    runs-on: windows-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 安装依赖
+        run: npm install
+      - name: 打包 Windows 安装包
+        run: npm run build:win
+      - name: 上传 Windows 安装包
+        uses: actions/upload-artifact@v4
+        with:
+          name: 薪酬计时器-Windows安装包
+          path: dist/*.exe
+
+  build-mac:
+    name: 打包 Mac (.dmg)
+    runs-on: macos-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 安装依赖
+        run: npm install
+      - name: 打包 Mac 安装包
+        run: npm run build:mac
+      - name: 上传 Mac 安装包
+        uses: actions/upload-artifact@v4
+        with:
+          name: 薪酬计时器-Mac安装包
+          path: dist/*.dmg

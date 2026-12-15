@@ -1,0 +1,27 @@
+{
+  "name": "salary-timer-desktop",
+  "version": "1.0.0",
+  "description": "开源桌面悬浮窗薪酬计时器：实时工资跳动、房租固定分摊、每日真实花销与额外营收记录、历史数据动态分析",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.opensource.salarytimer",
+    "productName": "薪酬计时器",
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": ["dmg"]
+    },
+    "win": {
+      "target": ["nsis"]
+    }
+  }
+}
