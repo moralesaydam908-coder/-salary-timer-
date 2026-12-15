@@ -5,30 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>薪酬计时器 · 桌面版</title>
   <style>
-    /* ========= 主题 1：极简纯白 (minimal) — 纯白画廊感、极少细线勾勒、光影暗影波动 ========= */
+    /* ========= 主题 1：极简纯白 (minimal) — 极致柔和无框纯白、轻柔暗影波动 ========= */
     :root, [data-style="minimal"] {
       --bg: #ffffff;
-      --sidebar: #ffffff;
+      --sidebar: #fcfcfc;
       --card: #ffffff;
-      --card-soft: #fafafa;
-      --text: #111827;
-      --muted: #71717a;
-      --border: rgba(17, 24, 39, 0.09);
-      --primary: #111827;
-      --primary-strong: #000000;
-      --primary-soft: rgba(17, 24, 39, 0.05);
-      --warn: #52525b;
-      --warn-soft: rgba(17, 24, 39, 0.045);
-      --danger: #dc2626;
-      --danger-soft: rgba(220, 38, 38, 0.06);
-      --accent: #3f3f46;
-      --accent-soft: rgba(17, 24, 39, 0.05);
+      --card-soft: #f7f7f8;
+      --text: #1f2937;
+      --muted: #9ca3af;
+      --border: transparent;
+      --primary: #1f2937;
+      --primary-strong: #111827;
+      --primary-soft: rgba(17, 24, 39, 0.04);
+      --warn: #6b7280;
+      --warn-soft: rgba(17, 24, 39, 0.04);
+      --danger: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.06);
+      --accent: #4b5563;
+      --accent-soft: rgba(17, 24, 39, 0.04);
       --hero-bg: #ffffff;
-      --btn-grad: linear-gradient(135deg, #18181b, #27272a);
+      --btn-grad: linear-gradient(135deg, #27272a, #3f3f46);
       --btn-text: #ffffff;
       --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
-      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
-      --radius: 16px;
+      --card-shadow: 0 14px 40px rgba(0, 0, 0, 0.026);
+      --radius: 24px;
     }
 
     /* ========= 主题 2：中国喜庆 (festive) — 财神贺岁、金元宝红包瑞狮 ========= */
@@ -173,87 +173,97 @@
     [data-style="scifi"] .sidebar-fx-scifi { display: block; }
     [data-style="pet"] .sidebar-fx-pet { display: block; }
 
-    /* 极简纯白：高级纯白底 + 极少精准细线勾勒 + 轻柔暗影光波 */
+    /* 极简纯白：极致柔和无框感、零条条框框、仅用柔光暗影波动营造呼吸感 */
     @keyframes animShadowDrift {
-      0% { transform: translate(-18%, -10%) rotate(-8deg); opacity: 0.45; }
-      50% { transform: translate(18%, 8%) rotate(6deg); opacity: 0.85; }
-      100% { transform: translate(-18%, -10%) rotate(-8deg); opacity: 0.45; }
+      0% { transform: translate(-16%, -8%) rotate(-6deg); opacity: 0.4; }
+      50% { transform: translate(16%, 8%) rotate(6deg); opacity: 0.85; }
+      100% { transform: translate(-16%, -8%) rotate(-6deg); opacity: 0.4; }
     }
     [data-style="minimal"] .sidebar {
-      background: #ffffff;
-      border-right: 1px solid rgba(17, 24, 39, 0.08);
-      box-shadow: none;
+      background: #fcfcfc;
+      border-right: none;
+      box-shadow: 12px 0 36px rgba(0, 0, 0, 0.018);
     }
-    [data-style="minimal"] .brand { border-bottom: 1px solid rgba(17, 24, 39, 0.08); }
+    [data-style="minimal"] .brand { border-bottom: none; }
     [data-style="minimal"] .brand-icon {
-      background: #ffffff;
-      color: #111827;
-      border: 1px solid rgba(17, 24, 39, 0.22);
+      background: #f4f4f5;
+      color: #27272a;
+      border: none;
+      border-radius: 50%;
       box-shadow: none;
     }
     [data-style="minimal"] .card {
       background: #ffffff;
-      border: 1px solid rgba(17, 24, 39, 0.09);
-      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.025);
+      border: none;
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.026);
     }
     [data-style="minimal"] .hero-card {
-      border: 1px solid rgba(17, 24, 39, 0.12);
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.035);
+      border: none;
+      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.036);
     }
     [data-style="minimal"] .kpi {
-      background: #ffffff;
+      background: #fafafa;
       border: none;
-      border-top: 1px solid rgba(17, 24, 39, 0.09);
-      border-radius: 0;
-      padding: 12px 6px;
+      border-radius: 16px;
+      padding: 14px 14px;
     }
     [data-style="minimal"] .tx-item {
-      background: #ffffff;
+      background: #fafafa;
       border: none;
-      border-bottom: 1px solid rgba(17, 24, 39, 0.07);
-      border-radius: 0;
+      border-radius: 14px;
     }
     [data-style="minimal"] .page-head {
       background: transparent;
-      border-bottom: 1px solid rgba(17, 24, 39, 0.08);
-      border-radius: 0;
-      padding: 6px 2px 14px;
+      border: none;
+      padding: 6px 4px 10px;
     }
     [data-style="minimal"] .theme-head-tag {
-      background: transparent;
-      color: #52525b;
-      border: 1px solid rgba(17, 24, 39, 0.14);
+      background: #f4f4f5;
+      color: #71717a;
+      border: none;
       font-weight: 500;
     }
     [data-style="minimal"] .style-btn {
-      background: #ffffff;
-      border: 1px solid rgba(17, 24, 39, 0.08);
+      background: #f4f4f5;
+      border: none;
+      border-radius: 999px;
+      color: #52525b;
     }
     [data-style="minimal"] .style-btn.active {
-      background: #111827;
+      background: #27272a;
       color: #ffffff;
-      border-color: #111827;
     }
     [data-style="minimal"] .small-action {
-      background: #ffffff;
-      border: 1px solid rgba(17, 24, 39, 0.08);
+      background: #f4f4f5;
+      border: none;
+      border-radius: 12px;
+      color: #52525b;
     }
     [data-style="minimal"] .offwork-badge {
-      background: #ffffff;
-      border: 1px solid rgba(17, 24, 39, 0.12);
+      background: #f7f7f8;
+      border: none;
+      color: #52525b;
     }
     [data-style="minimal"] .btn-ot:not(.active) {
-      background: #ffffff;
-      border: 1px solid rgba(17, 24, 39, 0.22);
-      color: #111827;
+      background: #f4f4f5;
+      border: none;
+      color: #27272a;
+    }
+    [data-style="minimal"] .switch-pills {
+      background: #f4f4f5;
+      border: none;
+    }
+    [data-style="minimal"] input, [data-style="minimal"] select {
+      background: #f7f7f8;
+      border: none;
     }
     .minimal-shadow-wave {
       position: absolute;
       inset: -35%;
       background:
-        radial-gradient(ellipse 46% 30% at 32% 42%, rgba(0, 0, 0, 0.042), transparent 68%),
-        radial-gradient(ellipse 38% 26% at 72% 58%, rgba(0, 0, 0, 0.032), transparent 65%);
-      animation: animShadowDrift 11s ease-in-out infinite;
+        radial-gradient(ellipse 46% 30% at 32% 42%, rgba(0, 0, 0, 0.036), transparent 68%),
+        radial-gradient(ellipse 38% 26% at 72% 58%, rgba(0, 0, 0, 0.026), transparent 65%);
+      animation: animShadowDrift 12s ease-in-out infinite;
       pointer-events: none;
     }
 
@@ -1746,7 +1756,7 @@
       });
       const meta = {
         minimal: { icon: '◯', sub: '极简纯白 · 开源版', tag: '极简纯白' },
-        festive: { icon: '福', sub: '财神贺岁 · 招财版', tag: '🏮 财神瑞狮' },
+        festive: { icon: '福', sub: '财神贺岁 · 招财版', tag: '🏮 招财进宝 · 瑞兽贺岁' },
         scifi:   { icon: '◈', sub: '星际跃迁 · 时空版', tag: '◈ HYPERSPACE' },
         pet:     { icon: '🐾', sub: '萌宠治愈 · 罐头版', tag: '🐾 萌宠陪你赚罐头钱' }
       }[style] || { icon: '◯', sub: '极简纯白 · 开源版', tag: '极简纯白' };
