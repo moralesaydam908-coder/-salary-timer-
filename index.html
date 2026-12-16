@@ -31,30 +31,30 @@
       --radius: 24px;
     }
 
-    /* ========= 主题 2：中国喜庆 (festive) — 财神贺岁、金元宝红包瑞狮 ========= */
+    /* ========= 主题 2：中国喜庆 (festive) — 宣纸米白底 + 深宫朱红金框 + 祥云瑞兽 ========= */
     [data-style="festive"] {
-      --bg: #fdf2e1;
-      --sidebar: #8b1616;
-      --card: #fffaf0;
-      --card-soft: #fef0d5;
+      --bg: #faf5ea;
+      --sidebar: #7c1115;
+      --card: #fffcf5;
+      --card-soft: #f9eed9;
       --text: #450a0a;
       --muted: #9a3412;
-      --border: #f3c68f;
+      --border: #e5b84b;
       --primary: #b91c1c;
-      --primary-strong: #991b1b;
-      --primary-soft: rgba(185, 28, 28, 0.11);
+      --primary-strong: #8e1417;
+      --primary-soft: rgba(185, 28, 28, 0.1);
       --warn: #b45309;
       --warn-soft: rgba(245, 158, 11, 0.18);
-      --danger: #9f1239;
-      --danger-soft: rgba(159, 18, 57, 0.1);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.1);
       --accent: #d97706;
-      --accent-soft: rgba(217, 119, 6, 0.15);
-      --hero-bg: linear-gradient(135deg, #a61b1b 0%, #c81e1e 48%, #7f1d1d 100%);
-      --btn-grad: linear-gradient(135deg, #f59e0b, #d97706);
-      --btn-text: #fffbeb;
+      --accent-soft: rgba(217, 119, 6, 0.16);
+      --hero-bg: radial-gradient(ellipse at 50% 42%, #be2424 0%, #8e1417 58%, #5e0a0d 100%);
+      --btn-grad: linear-gradient(180deg, #fef08a 0%, #f5b935 55%, #d9820b 100%);
+      --btn-text: #450a0a;
       --font-num: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
-      --card-shadow: 0 8px 24px rgba(153, 27, 27, 0.09);
-      --radius: 18px;
+      --card-shadow: 0 8px 22px rgba(124, 17, 21, 0.09);
+      --radius: 16px;
     }
 
     /* ========= 主题 3：科幻星际 (scifi) — 虫洞黑洞、UFO、星舰激光、时空穿梭 ========= */
@@ -83,30 +83,30 @@
       --radius: 14px;
     }
 
-    /* ========= 主题 4：萌宠治愈 (pet) — 招财橘猫、微笑柴犬、猫爪樱花 ========= */
+    /* ========= 主题 4：萌宠治愈 (pet) — 杏桃奶油侧栏 + 纯白四卡 + 橘猫柴犬 ========= */
     [data-style="pet"] {
       --bg: #fff7f2;
-      --sidebar: #fff0e8;
+      --sidebar: #ffe9d6;
       --card: #ffffff;
-      --card-soft: #fff5ee;
-      --text: #4a2c2a;
-      --muted: #9c6b63;
-      --border: #fcd9c4;
-      --primary: #f97316;
+      --card-soft: #fff3ea;
+      --text: #5a342c;
+      --muted: #a16f63;
+      --border: #fbd3bc;
+      --primary: #f46d3b;
       --primary-strong: #ea580c;
-      --primary-soft: rgba(249, 115, 22, 0.12);
+      --primary-soft: rgba(244, 109, 59, 0.12);
       --warn: #f59e0b;
       --warn-soft: rgba(245, 158, 11, 0.14);
-      --danger: #f43f5e;
-      --danger-soft: rgba(244, 63, 94, 0.1);
+      --danger: #e95367;
+      --danger-soft: rgba(233, 83, 103, 0.1);
       --accent: #fb7185;
       --accent-soft: rgba(251, 113, 133, 0.14);
-      --hero-bg: linear-gradient(140deg, #fff6ec 0%, #ffe9dc 55%, #ffefe6 100%);
-      --btn-grad: linear-gradient(135deg, #fb923c, #fb7185);
+      --hero-bg: linear-gradient(180deg, #fffaf4 0%, #fff0e4 100%);
+      --btn-grad: linear-gradient(135deg, #ff8a5b, #f9684b);
       --btn-text: #ffffff;
       --font-num: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-      --card-shadow: 0 10px 26px rgba(249, 115, 22, 0.09);
-      --radius: 24px;
+      --card-shadow: 0 8px 22px rgba(244, 130, 80, 0.08);
+      --radius: 20px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -301,47 +301,56 @@
       pointer-events: none;
     }
 
-    /* 萌宠侧边栏：奶油桃子底色 + 猫爪印轨迹 + 软萌圆角 */
+    /* 萌宠侧边栏：杏桃奶油底色 + 纯白圆润选中态 + 底部散落粉橘猫爪印（1:1 还原原设图） */
     [data-style="pet"] .sidebar {
-      background: linear-gradient(180deg, #fff4ed 0%, #ffe9dd 65%, #ffe2d4 100%);
-      border-right: 1.5px solid #fcd9c4;
-      box-shadow: 4px 0 20px rgba(249, 115, 22, 0.06);
+      background: linear-gradient(180deg, #ffe9d6 0%, #ffdec7 58%, #ffd5be 100%);
+      border-right: 1px solid #fbd0b8;
+      box-shadow: 4px 0 22px rgba(244, 130, 80, 0.07);
     }
-    [data-style="pet"] .brand { border-bottom-color: rgba(249, 115, 22, 0.18); }
+    [data-style="pet"] .brand { border-bottom-color: rgba(244, 109, 59, 0.16); }
     [data-style="pet"] .brand-icon {
       border-radius: 14px;
-      box-shadow: 0 4px 14px rgba(251, 113, 133, 0.35);
+      background: linear-gradient(135deg, #ff9966, #ff6b6b);
+      box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+    }
+    [data-style="pet"] .nav-btn::before { display: none; }
+    [data-style="pet"] .nav-btn {
+      color: #7c4a42;
+      border-radius: 12px;
     }
     [data-style="pet"] .nav-btn:hover {
-      background: rgba(255, 255, 255, 0.75);
-      color: #ea580c;
+      background: rgba(255, 255, 255, 0.62);
+      color: #5a342c;
     }
     [data-style="pet"] .nav-btn.active {
-      background: linear-gradient(90deg, #ffedd5, #ffe4e6);
-      color: #ea580c;
-      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.14);
+      background: #ffffff;
+      color: #5a342c;
+      box-shadow: 0 4px 14px rgba(234, 130, 88, 0.16);
+    }
+    [data-style="pet"] .style-btn {
+      background: rgba(255, 255, 255, 0.68);
+      border-color: #fbc9ad;
+      color: #7c4a42;
+      border-radius: 10px;
     }
     [data-style="pet"] .style-btn.active {
-      background: linear-gradient(135deg, #fb923c, #fb7185);
+      background: linear-gradient(135deg, #fb8a75, #f97393);
       color: #ffffff;
       border-color: transparent;
-      box-shadow: 0 3px 10px rgba(251, 113, 133, 0.3);
+      box-shadow: 0 4px 12px rgba(249, 115, 147, 0.35);
+    }
+    [data-style="pet"] .small-action {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: #fbc9ad;
+      color: #6e3b30;
+      border-radius: 12px;
     }
     .sb-pet-paws {
       position: absolute;
-      right: 10px;
-      top: 16px;
-      width: 54px;
-      height: 110px;
-      opacity: 0.42;
-    }
-    .sb-pet-charm {
-      position: absolute;
-      left: 16px;
-      bottom: 136px;
-      width: 190px;
-      height: 44px;
-      opacity: 0.78;
+      inset: auto 0 118px 0;
+      width: 100%;
+      height: 150px;
+      opacity: 0.72;
     }
     .sb-min-line {
       position: absolute;
@@ -351,41 +360,49 @@
       width: 1px;
       background: linear-gradient(180deg, transparent, rgba(16, 185, 129, 0.28), transparent);
     }
-    .sb-min-wave {
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 142px;
-      height: 28px;
-      opacity: 0.55;
-    }
-    .sb-min-wave path {
-      stroke-dasharray: 160;
-      animation: animLineDraw 5s linear infinite;
-    }
 
-    /* 喜庆侧边栏：红金流光 + 摇曳红灯笼 + 祥云暗纹 */
+    /* 喜庆侧边栏：深宫朱红 + 发光金福圆徽 + 摇曳红灯笼 + 红金描边选中栏（1:1 还原原设图） */
     [data-style="festive"] .sidebar {
-      background: linear-gradient(180deg, #991b1b 0%, #7f1d1d 58%, #5c0f0f 100%);
+      background: linear-gradient(180deg, #861317 0%, #680d11 55%, #47080a 100%);
       color: #fef3c7;
-      border-right: 2px solid #f59e0b;
-      box-shadow: inset -6px 0 18px rgba(251, 191, 36, 0.12);
+      border-right: 2px solid #d9a036;
+      box-shadow: inset -6px 0 22px rgba(251, 191, 36, 0.14);
+    }
+    [data-style="festive"] .brand-icon {
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fef08a 0%, #eab308 55%, #a16207 100%);
+      color: #5c0f0f;
+      border: 2px solid #fde047;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.55), inset 0 1px 3px rgba(255,255,255,0.6);
     }
     [data-style="festive"] .sidebar .brand span { color: #fde68a; }
-    [data-style="festive"] .sidebar .nav-btn { color: #fde68a; }
+    [data-style="festive"] .sidebar .nav-btn { color: #f9d89c; border-radius: 12px; }
+    [data-style="festive"] .sidebar .nav-btn::before { display: none; }
     [data-style="festive"] .sidebar .nav-btn:hover {
-      background: rgba(254, 243, 199, 0.16);
+      background: rgba(254, 243, 199, 0.12);
       color: #ffffff;
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.22);
     }
     [data-style="festive"] .sidebar .nav-btn.active {
-      background: linear-gradient(90deg, #fde047, #f59e0b);
-      color: #450a0a;
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.42);
+      background: linear-gradient(90deg, rgba(217, 119, 6, 0.42), rgba(180, 28, 28, 0.9), rgba(217, 119, 6, 0.42));
+      border: 1.5px solid #f5c351;
+      color: #fef08a;
+      box-shadow: 0 0 14px rgba(245, 195, 81, 0.35), inset 0 0 10px rgba(253, 224, 71, 0.18);
+    }
+    [data-style="festive"] .style-btn {
+      background: rgba(68, 7, 9, 0.65);
+      border: 1px solid rgba(245, 195, 81, 0.48);
+      color: #fde68a;
+      border-radius: 10px;
+    }
+    [data-style="festive"] .style-btn.active {
+      background: linear-gradient(135deg, #c21d1d, #991b1b);
+      border: 1.5px solid #fde047;
+      color: #fef08a;
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.45);
     }
     [data-style="festive"] .sidebar .small-action {
-      background: rgba(254, 243, 199, 0.12);
-      border-color: rgba(251, 191, 36, 0.4);
+      background: rgba(68, 7, 9, 0.52);
+      border-color: rgba(245, 195, 81, 0.4);
       color: #fef3c7;
     }
     [data-style="festive"] .sidebar .small-action:hover {
@@ -395,12 +412,12 @@
     }
     .sb-festive-charm {
       position: absolute;
-      right: 12px;
-      top: 10px;
-      width: 44px;
-      height: 82px;
-      opacity: 0.92;
-      transform-origin: 22px 0;
+      right: 8px;
+      top: 8px;
+      width: 48px;
+      height: 88px;
+      opacity: 0.96;
+      transform-origin: 24px 0;
       animation: animSway 3.4s ease-in-out infinite;
     }
     .sb-festive-pattern {
@@ -409,7 +426,7 @@
       bottom: 132px;
       width: 100%;
       height: 36px;
-      opacity: 0.35;
+      opacity: 0.32;
     }
 
     /* 科幻侧边栏：全息扫描光束 + 电路线 + 迷你雷达 */
@@ -640,38 +657,44 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      padding: 12px 16px;
+      padding: 12px 18px;
       border-radius: var(--radius);
       transition: all 0.25s ease;
       -webkit-app-region: drag;
     }
     [data-style="festive"] .page-head {
-      background: linear-gradient(90deg, rgba(185, 28, 28, 0.08), rgba(245, 158, 11, 0.14), rgba(185, 28, 28, 0.08));
-      border: 1px solid rgba(245, 158, 11, 0.48);
-      box-shadow: 0 4px 16px rgba(185, 28, 28, 0.06);
+      background: #fffcf5;
+      border: 1.5px solid #b91c1c;
+      box-shadow: inset 0 0 0 3px #fffcf5, inset 0 0 0 4px #e2b454, 0 4px 14px rgba(134, 19, 23, 0.08);
     }
+    [data-style="festive"] .page-head h2 { color: #7c1115; }
     [data-style="scifi"] .page-head {
       background: linear-gradient(90deg, rgba(6, 182, 212, 0.12), rgba(124, 58, 237, 0.12));
       border: 1px solid rgba(34, 211, 238, 0.35);
       box-shadow: 0 0 18px rgba(34, 211, 238, 0.08);
     }
     [data-style="pet"] .page-head {
-      background: linear-gradient(90deg, #fff3e8, #ffedf0);
-      border: 1.5px solid #fcd9c4;
-      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.07);
+      background: linear-gradient(90deg, #ffe6d5 0%, #ffebe4 100%);
+      border: 1px solid #fbd3bc;
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(244, 130, 80, 0.07);
     }
     .head-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .theme-head-tag {
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 10px;
+      padding: 3px 11px;
       border-radius: 999px;
       background: var(--primary-soft);
       color: var(--primary);
     }
-    [data-style="festive"] .theme-head-tag { background: #b91c1c; color: #fde047; }
+    [data-style="festive"] .theme-head-tag {
+      background: linear-gradient(90deg, #a61b1b, #8b1414);
+      color: #fde047;
+      border: 1px solid #e5b84b;
+    }
     [data-style="scifi"] .theme-head-tag { border: 1px solid rgba(34, 211, 238, 0.45); font-family: var(--font-num); }
-    [data-style="pet"] .theme-head-tag { background: #ffe4e6; color: #e11d48; }
+    [data-style="pet"] .theme-head-tag { background: #fff5f5; color: #e95367; border: 1px solid #fecdd3; }
     .page-head h2 { font-size: 20px; font-weight: 700; }
     .page-head p { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .head-actions { display: flex; gap: 8px; -webkit-app-region: no-drag; }
@@ -684,34 +707,73 @@
       box-shadow: var(--card-shadow);
     }
 
-    /* 主看板 Hero 卡片在不同主题下的定制表现 */
+    /* 主看板 Hero 卡片（聚焦主数字 + 倒计时 + 按钮 + 左右精绘角色，4张KPI独立移到下方） */
     .hero-card {
       background: var(--hero-bg);
       position: relative;
       overflow: hidden;
+      min-height: 222px;
+      padding: 18px 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
     [data-style="festive"] .hero-card {
       color: #fef3c7;
-      border: 2px solid #f59e0b;
-    }
-    [data-style="festive"] .hero-card::after {
-      display: none;
+      border: 2px solid #e5b84b;
+      padding: 20px 26px 34px;
+      box-shadow: inset 0 0 0 4px rgba(96, 10, 14, 0.72), inset 0 0 0 5.5px rgba(245, 208, 92, 0.65), 0 12px 28px rgba(124, 17, 21, 0.22);
     }
     [data-style="festive"] .hero-card .big-money {
-      color: #fde047;
-      text-shadow: 0 4px 16px rgba(251, 191, 36, 0.4);
+      background: linear-gradient(180deg, #fffbeb 0%, #fde047 48%, #d9820b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.35));
     }
-    [data-style="festive"] .hero-card .big-money.neg { color: #fecaca; }
-    [data-style="festive"] .hero-card .big-sub,
-    [data-style="festive"] .hero-card .bar-head { color: #fde68a; }
-    [data-style="festive"] .hero-card .kpi {
-      background: rgba(254, 243, 199, 0.12);
-      border-color: rgba(251, 191, 36, 0.3);
+    [data-style="festive"] .hero-card .big-money.neg {
+      background: none;
+      -webkit-text-fill-color: #fecaca;
+      color: #fecaca;
     }
-    [data-style="festive"] .hero-card .kpi-label { color: #fde68a; }
-    [data-style="festive"] .hero-card .kpi-val { color: #fffbeb; }
-    [data-style="festive"] .hero-card .kpi-val.pos { color: #fde047; }
-    [data-style="festive"] .hero-card .kpi-val.neg { color: #fecaca; }
+    [data-style="festive"] .hero-card .big-sub { color: #fde68a; }
+    [data-style="festive"] .hero-card .btn-ot:not(.active) {
+      background: linear-gradient(180deg, #fef08a 0%, #f5b935 55%, #d9820b 100%);
+      border: 1px solid #fef9c3;
+      color: #450a0a;
+      box-shadow: 0 4px 14px rgba(245, 185, 53, 0.45);
+    }
+    [data-style="festive"] .hero-card .btn-ghost {
+      background: rgba(68, 7, 9, 0.55);
+      border-color: rgba(253, 224, 71, 0.55);
+      color: #fef3c7;
+    }
+    [data-style="pet"] .hero-card {
+      border: 2px solid #ffe0cc;
+      border-radius: 22px;
+      box-shadow: 0 12px 28px rgba(244, 130, 80, 0.11);
+    }
+    [data-style="pet"] .hero-card .big-money { color: #f46d3b; }
+    [data-style="pet"] .hero-card .offwork-badge {
+      background: #ffe6d6;
+      border-color: #fbc7ab;
+      color: #9a4a32;
+    }
+    [data-style="pet"] .hero-card .btn-ot:not(.active) {
+      background: linear-gradient(135deg, #ff8a5b, #f9684b);
+      border-color: transparent;
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 9px 22px;
+      box-shadow: 0 6px 16px rgba(249, 104, 75, 0.32);
+    }
+    [data-style="pet"] .hero-card .btn-primary,
+    [data-style="pet"] .hero-card .btn-ghost {
+      background: #ffffff;
+      border: 1px solid #fbd2bc;
+      color: #6e3b30;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(244, 130, 80, 0.08);
+    }
 
     [data-style="scifi"] .hero-card {
       border: 1px solid rgba(34, 211, 238, 0.5);
@@ -787,42 +849,14 @@
     [data-style="festive"] .stage-festive { display: block; }
     [data-style="scifi"] .stage-scifi { display: block; }
     [data-style="pet"] .stage-pet { display: block; }
-    [data-style="pet"] .hero-card {
-      border: 2px solid #fdba74;
-      box-shadow: 0 14px 32px rgba(249, 115, 22, 0.12);
-    }
-    [data-style="pet"] .hero-card .kpi {
-      background: rgba(255, 255, 255, 0.78);
-      border-color: #fed7c3;
-    }
-    [data-style="festive"] .card:not(.hero-card) {
-      border-top: 3px solid #d97706;
+    [data-style="festive"] .card:not(.hero-card):not(.breakeven-strip) {
+      border: 1.5px solid #e5b84b;
+      background: #fffcf5;
     }
     [data-style="scifi"] .card:not(.hero-card) {
       box-shadow: 0 0 22px rgba(34, 211, 238, 0.08), inset 0 0 14px rgba(124, 58, 237, 0.08);
     }
 
-    /* 科幻全息音频/能量频谱柱 */
-    .scifi-eq {
-      position: absolute;
-      left: 148px;
-      bottom: 12px;
-      display: flex;
-      align-items: flex-end;
-      gap: 3px;
-      height: 22px;
-      opacity: 0.55;
-    }
-    .scifi-eq span {
-      width: 3px;
-      background: linear-gradient(to top, #06b6d4, #a855f7);
-      border-radius: 2px;
-      animation: animEq 1.1s ease-in-out infinite alternate;
-    }
-    @keyframes animEq {
-      0% { height: 4px; }
-      100% { height: 20px; }
-    }
     .scifi-hud-tag {
       position: absolute;
       left: 16px;
@@ -832,41 +866,42 @@
       letter-spacing: 1.5px;
       color: rgba(34, 211, 238, 0.55);
     }
-    /* 喜庆底部祥云金边 */
+    /* 喜庆底部金色层叠祥云（1:1 还原原设图） */
     .festive-clouds {
       position: absolute;
       left: 0;
-      bottom: 0;
+      bottom: -2px;
       width: 100%;
-      height: 26px;
-      opacity: 0.35;
+      height: 44px;
+      pointer-events: none;
+      z-index: 1;
     }
-    /* 极简四角细线标尺 */
-    .minimal-corner {
+    .festive-corners {
       position: absolute;
-      width: 18px;
-      height: 18px;
-      border-color: rgba(16, 185, 129, 0.45);
-      border-style: solid;
+      inset: 9px;
+      width: calc(100% - 18px);
+      height: calc(100% - 18px);
+      pointer-events: none;
+      z-index: 1;
     }
-    .minimal-corner.tl { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
-    .minimal-corner.tr { top: 10px; right: 10px; border-width: 1px 1px 0 0; }
-    .minimal-corner.bl { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; }
-    .minimal-corner.br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
 
     .mascot-left {
       position: absolute;
-      left: 22px;
-      top: 44px;
-      width: 112px;
-      height: 112px;
+      left: 18px;
+      top: 34px;
+      width: 132px;
+      height: 132px;
+      z-index: 2;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.16));
     }
     .mascot-right {
       position: absolute;
-      right: 24px;
-      top: 40px;
-      width: 116px;
-      height: 116px;
+      right: 18px;
+      top: 34px;
+      width: 132px;
+      height: 132px;
+      z-index: 2;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.16));
     }
     .minimal-line-bottom {
       position: absolute;
@@ -1035,16 +1070,72 @@
       gap: 12px;
       margin-top: 16px;
     }
+    .kpi-grid.today-kpis {
+      margin-top: 0;
+      gap: 14px;
+    }
     .kpi {
       background: var(--card-soft);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 13px 15px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    .kpi-val { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; font-family: var(--font-num); }
+    .kpi-label { font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    .kpi-val { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; font-family: var(--font-num); }
     .kpi-val.pos { color: var(--primary); }
     .kpi-val.neg { color: var(--danger); }
+
+    /* 独立四卡 KPI：喜庆红金描边卡片（1:1 还原原设图） */
+    [data-style="festive"] .today-kpis .kpi {
+      background: linear-gradient(145deg, #b01e20 0%, #7d1114 100%);
+      border: 1.5px solid #e5b84b;
+      box-shadow: inset 0 0 0 2px rgba(253, 224, 71, 0.16), 0 6px 16px rgba(124, 17, 21, 0.18);
+    }
+    [data-style="festive"] .today-kpis .kpi-label { color: #fde68a; }
+    [data-style="festive"] .today-kpis .kpi-val { color: #fffbeb; }
+    [data-style="festive"] .today-kpis .kpi-val.pos { color: #fde047; }
+    [data-style="festive"] .today-kpis .kpi-val.neg { color: #fecaca; }
+
+    /* 独立四卡 KPI：萌宠纯白圆润卡片 + 右上角猫爪水印（1:1 还原原设图） */
+    [data-style="pet"] .today-kpis .kpi {
+      background: #ffffff;
+      border: 1.5px solid #fee2d1;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(244, 130, 80, 0.08);
+    }
+    [data-style="pet"] .today-kpis .kpi::after {
+      content: "🐾";
+      position: absolute;
+      right: 10px;
+      top: 8px;
+      font-size: 14px;
+      opacity: 0.35;
+    }
+
+    /* 独立四卡 KPI：科幻全息暗青卡片 */
+    [data-style="scifi"] .today-kpis .kpi {
+      background: rgba(10, 20, 44, 0.9);
+      border: 1px solid rgba(34, 211, 238, 0.38);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.08);
+    }
+
+    /* 独立回本进度条卡片 */
+    .breakeven-strip {
+      padding: 12px 18px;
+    }
+    .breakeven-strip .bar-wrap { margin-top: 0; }
+    [data-style="festive"] .breakeven-strip {
+      background: #fffcf5;
+      border: 1.5px solid #e5b84b;
+    }
+    [data-style="pet"] .breakeven-strip {
+      background: #ffffff;
+      border: 1.5px solid #fee2d1;
+      border-radius: 16px;
+    }
 
     .bar-wrap { margin-top: 16px; }
     .bar-head {
@@ -1219,21 +1310,31 @@
         </svg>
       </div>
 
-      <!-- 4. 萌宠治愈侧边栏：软萌猫爪印轨迹 + 漂浮小鱼干与爱心 -->
+      <!-- 4. 萌宠治愈侧边栏：左下至右上散落的粉橘猫爪印群（1:1 还原原设图） -->
       <div class="sidebar-fx-layer sidebar-fx-pet">
-        <svg class="sb-pet-paws" viewBox="0 0 54 110" fill="none">
-          <g fill="#fb923c" opacity="0.75" transform="rotate(-14 24 26)">
-            <ellipse cx="24" cy="28" rx="7" ry="5.5" />
-            <circle cx="17" cy="20" r="2.6" /><circle cx="22" cy="17" r="2.6" /><circle cx="27" cy="17" r="2.6" /><circle cx="31" cy="21" r="2.6" />
+        <svg class="sb-pet-paws" viewBox="0 0 224 150" fill="none">
+          <g fill="#f6a288" opacity="0.55" transform="translate(32 108) rotate(-18)">
+            <ellipse cx="0" cy="5" rx="8" ry="6" />
+            <circle cx="-8" cy="-3" r="3" /><circle cx="-3" cy="-6.5" r="3" /><circle cx="3" cy="-6.5" r="3" /><circle cx="8" cy="-2.5" r="3" />
           </g>
-          <g fill="#fb7185" opacity="0.65" transform="rotate(12 34 74)">
-            <ellipse cx="34" cy="76" rx="6.5" ry="5" />
-            <circle cx="28" cy="68" r="2.4" /><circle cx="32.5" cy="65.5" r="2.4" /><circle cx="37.5" cy="65.5" r="2.4" /><circle cx="41" cy="69" r="2.4" />
+          <g fill="#f5949b" opacity="0.5" transform="translate(84 122) rotate(14)">
+            <ellipse cx="0" cy="5" rx="7.5" ry="5.5" />
+            <circle cx="-7.5" cy="-2.5" r="2.8" /><circle cx="-2.5" cy="-6" r="2.8" /><circle cx="2.5" cy="-6" r="2.8" /><circle cx="7.5" cy="-2" r="2.8" />
           </g>
-        </svg>
-        <svg class="sb-pet-charm" viewBox="0 0 190 44" fill="none">
-          <path d="M16 26 Q55 12 95 24 T174 20" stroke="#fdba74" stroke-width="1.6" stroke-dasharray="5 5" stroke-linecap="round" />
-          <path d="M95 16 C95 11, 102 10, 102 15 C102 20, 95 25, 95 25 C95 25, 88 20, 88 15 C88 10, 95 11, 95 16 Z" fill="#fb7185" style="animation:animFloat 2.2s ease-in-out infinite;" />
+          <g fill="#f6a288" opacity="0.52" transform="translate(132 88) rotate(-12)">
+            <ellipse cx="0" cy="5" rx="8.5" ry="6.2" />
+            <circle cx="-8.5" cy="-3" r="3.1" /><circle cx="-3" cy="-6.8" r="3.1" /><circle cx="3" cy="-6.8" r="3.1" /><circle cx="8.5" cy="-2.5" r="3.1" />
+          </g>
+          <g fill="#f5949b" opacity="0.46" transform="translate(178 62) rotate(18)">
+            <ellipse cx="0" cy="4.5" rx="7" ry="5.2" />
+            <circle cx="-7" cy="-2.5" r="2.6" /><circle cx="-2.4" cy="-5.5" r="2.6" /><circle cx="2.4" cy="-5.5" r="2.6" /><circle cx="7" cy="-2" r="2.6" />
+          </g>
+          <g fill="#f6a288" opacity="0.4" transform="translate(66 64) rotate(-8)">
+            <ellipse cx="0" cy="4" rx="6" ry="4.5" />
+            <circle cx="-6" cy="-2" r="2.2" /><circle cx="-2" cy="-4.8" r="2.2" /><circle cx="2" cy="-4.8" r="2.2" /><circle cx="6" cy="-1.8" r="2.2" />
+          </g>
+          <path d="M36 62 C36 58, 41 57, 41 61 C41 65, 36 69, 36 69 C36 69, 31 65, 31 61 C31 57, 36 58, 36 62 Z" fill="#fb7185" opacity="0.55" />
+          <path d="M164 118 C164 115, 168 114, 168 117 C168 120, 164 123, 164 123 C164 123, 160 120, 160 117 C160 114, 164 115, 164 118 Z" fill="#fb923c" opacity="0.5" />
         </svg>
       </div>
     </div>
@@ -1299,54 +1400,117 @@
             <div class="minimal-shadow-wave"></div>
           </div>
 
-          <!-- 2. 中国喜庆风格（精简聚焦）：左 Q版财神爷捧元宝 + 右 Q版贺岁瑞狮捧红包，去掉多余灯笼与底纹，留白更大气 -->
+          <!-- 2. 中国喜庆风格（1:1 原设图结构）：四角回纹金饰 + 底部层叠金色祥云 + 精绘 Q版财神爷与贺岁瑞狮 -->
           <div class="stage-layer stage-festive">
-            <svg class="mascot-left" viewBox="0 0 130 130" fill="none" style="width:104px;height:104px;top:48px;transform-origin:65px 115px;animation:animSway 3.4s ease-in-out infinite;">
-              <path d="M30 120 C30 88, 42 78, 65 78 C88 78, 100 88, 100 120 Z" fill="#dc2626" stroke="#fde047" stroke-width="2" />
-              <path d="M46 80 L65 96 L84 80" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round" />
-              <circle cx="38" cy="57" r="6.5" fill="#fde6c4" stroke="#991b1b" stroke-width="1.5" />
-              <circle cx="92" cy="57" r="6.5" fill="#fde6c4" stroke="#991b1b" stroke-width="1.5" />
-              <rect x="26" y="34" width="14" height="5" rx="2" fill="#f59e0b" stroke="#7f1d1d" stroke-width="1.2" />
-              <rect x="90" y="34" width="14" height="5" rx="2" fill="#f59e0b" stroke="#7f1d1d" stroke-width="1.2" />
-              <ellipse cx="19" cy="36.5" rx="13" ry="7" fill="#fbbf24" stroke="#7f1d1d" stroke-width="1.5" />
-              <ellipse cx="111" cy="36.5" rx="13" ry="7" fill="#fbbf24" stroke="#7f1d1d" stroke-width="1.5" />
-              <circle cx="65" cy="57" r="24" fill="#fde6c4" stroke="#991b1b" stroke-width="1.6" />
-              <path d="M40 42 C40 16, 90 16, 90 42 Z" fill="#dc2626" stroke="#fde047" stroke-width="2" />
-              <rect x="37" y="37" width="56" height="7" rx="3.5" fill="#f59e0b" stroke="#7f1d1d" stroke-width="1.4" />
-              <circle cx="65" cy="28" r="6" fill="#fde047" stroke="#b45309" stroke-width="1.2" />
-              <path d="M51 53 Q56 47 61 53" stroke="#450a0a" stroke-width="2.4" stroke-linecap="round" />
-              <path d="M69 53 Q74 47 79 53" stroke="#450a0a" stroke-width="2.4" stroke-linecap="round" />
-              <circle cx="49" cy="60" r="3.8" fill="#fca5a5" opacity="0.85" />
-              <circle cx="81" cy="60" r="3.8" fill="#fca5a5" opacity="0.85" />
-              <path d="M59 62 Q65 67 71 62" stroke="#991b1b" stroke-width="2" stroke-linecap="round" />
-              <path d="M45 64 C47 74, 55 82, 65 82 C75 82, 83 74, 85 64 C78 68, 71 69, 65 69 C59 69, 52 68, 45 64 Z" fill="#1f2937" stroke="#111827" stroke-width="1.2" />
-              <path d="M31 95 C26 105, 36 112, 50 107" fill="#dc2626" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" />
-              <path d="M99 95 C104 105, 94 112, 80 107" fill="#dc2626" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" />
-              <circle cx="50" cy="103" r="5" fill="#fde6c4" stroke="#991b1b" stroke-width="1.2" />
-              <circle cx="80" cy="103" r="5" fill="#fde6c4" stroke="#991b1b" stroke-width="1.2" />
-              <ellipse cx="65" cy="91" rx="11" ry="6.5" fill="#fef08a" stroke="#b45309" stroke-width="1.4" />
-              <path d="M45 92 C48 105, 56 108, 65 108 C74 108, 82 105, 85 92 C79 97, 72 98, 65 98 C58 98, 51 97, 45 92 Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.5" />
+            <!-- 四角中式回纹金饰 -->
+            <svg class="festive-corners" viewBox="0 0 800 220" preserveAspectRatio="none" fill="none">
+              <g stroke="#f5d061" stroke-width="1.6" opacity="0.85">
+                <path d="M2 22 V2 H22 M7 16 V7 H16 M12 12 V16 H7" />
+                <path d="M798 22 V2 H778 M793 16 V7 H784 M788 12 V16 H793" />
+                <path d="M2 198 V218 H22 M7 204 V213 H16" />
+                <path d="M798 198 V218 H778 M793 204 V213 H784" />
+              </g>
             </svg>
 
-            <svg class="mascot-right" viewBox="0 0 120 130" fill="none" style="width:102px;height:102px;top:48px;">
+            <!-- 底部金色层叠祥云 -->
+            <svg class="festive-clouds" viewBox="0 0 800 60" preserveAspectRatio="none" fill="none">
+              <defs>
+                <linearGradient id="cloudGold" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fff5d6" />
+                  <stop offset="55%" stop-color="#f5cc74" />
+                  <stop offset="100%" stop-color="#d49232" />
+                </linearGradient>
+              </defs>
+              <path d="M0 60 V26 C26 12, 54 14, 72 30 C92 16, 126 18, 142 36 C164 26, 196 34, 212 46 C236 42, 266 48, 286 54 H514 C534 48, 564 42, 588 46 C604 34, 636 26, 658 36 C674 18, 708 16, 728 30 C746 14, 774 12, 800 26 V60 Z" fill="url(#cloudGold)" opacity="0.92" />
+              <path d="M0 60 V38 C32 28, 68 30, 92 44 C118 34, 152 38, 174 50 H626 C648 38, 682 34, 708 44 C732 30, 768 28, 800 38 V60 Z" fill="#fff8e6" opacity="0.55" />
+            </svg>
+
+            <!-- 左：多渐变精绘 Q版财神爷捧发光金元宝 -->
+            <svg class="mascot-left" viewBox="0 0 150 150" fill="none" style="width:136px;height:136px;left:16px;top:36px;transform-origin:75px 135px;animation:animSway 3.6s ease-in-out infinite;">
+              <defs>
+                <radialGradient id="csSkin" cx="45%" cy="35%" r="65%"><stop offset="0%" stop-color="#fff0dc" /><stop offset="100%" stop-color="#f3c299" /></radialGradient>
+                <linearGradient id="csRobe" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef4444" /><stop offset="55%" stop-color="#c81e1e" /><stop offset="100%" stop-color="#881313" /></linearGradient>
+                <linearGradient id="csGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff9c4" /><stop offset="45%" stop-color="#fbbf24" /><stop offset="100%" stop-color="#b45309" /></linearGradient>
+                <radialGradient id="csJade" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#86efac" /><stop offset="100%" stop-color="#15803d" /></radialGradient>
+              </defs>
+              <!-- 飘浮小元宝 -->
+              <g transform="translate(18 96) rotate(-14)"><ellipse cx="0" cy="-2" rx="6" ry="3.5" fill="#fef08a" /><path d="M-10 -2 Q0 9 10 -2 Q0 2 -10 -2 Z" fill="url(#csGold)" stroke="#92400e" stroke-width="0.9" /></g>
+              <!-- 官袍身体与金边绣纹 -->
+              <path d="M34 134 C34 94, 48 82, 75 82 C102 82, 116 94, 116 134 Z" fill="url(#csRobe)" stroke="#fde047" stroke-width="2.2" />
+              <path d="M52 84 L75 104 L98 84" fill="#fff7ed" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round" />
+              <rect x="48" y="114" width="54" height="8" rx="4" fill="#991b1b" stroke="#fde047" stroke-width="1.4" />
+              <rect x="68" y="113" width="14" height="10" rx="2.5" fill="url(#csJade)" stroke="#fde047" stroke-width="1.4" />
+              <!-- 官帽双翅 -->
+              <path d="M36 42 C20 34, 10 44, 16 54 C22 62, 34 54, 42 50 Z" fill="url(#csRobe)" stroke="#fde047" stroke-width="2" />
+              <path d="M114 42 C130 34, 140 44, 134 54 C128 62, 116 54, 108 50 Z" fill="url(#csRobe)" stroke="#fde047" stroke-width="2" />
+              <circle cx="23" cy="48" r="4" fill="url(#csGold)" />
+              <circle cx="127" cy="48" r="4" fill="url(#csGold)" />
+              <!-- 双耳与圆润笑脸 -->
+              <circle cx="45" cy="64" r="7" fill="url(#csSkin)" stroke="#9a3412" stroke-width="1.5" />
+              <circle cx="105" cy="64" r="7" fill="url(#csSkin)" stroke="#9a3412" stroke-width="1.5" />
+              <circle cx="75" cy="64" r="27" fill="url(#csSkin)" stroke="#9a3412" stroke-width="1.6" />
+              <!-- 官帽主冠与翡翠宝石 -->
+              <path d="M46 47 C46 18, 104 18, 104 47 Z" fill="url(#csRobe)" stroke="#fde047" stroke-width="2.2" />
+              <path d="M44 46 Q75 38 106 46 L104 53 Q75 45 46 53 Z" fill="url(#csGold)" stroke="#92400e" stroke-width="1.3" />
+              <circle cx="75" cy="38" r="7.5" fill="url(#csJade)" stroke="#fde047" stroke-width="2" />
+              <!-- 喜气弯眉笑眼、腮红、黑胡须 -->
+              <path d="M58 58 Q64 51 70 58" stroke="#3b120e" stroke-width="2.8" stroke-linecap="round" />
+              <path d="M80 58 Q86 51 92 58" stroke="#3b120e" stroke-width="2.8" stroke-linecap="round" />
+              <ellipse cx="56" cy="66" rx="5" ry="3" fill="#fb7185" opacity="0.55" />
+              <ellipse cx="94" cy="66" rx="5" ry="3" fill="#fb7185" opacity="0.55" />
+              <path d="M68 69 Q75 76 82 69 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2" />
+              <path d="M56 71 C58 83, 66 90, 75 90 C84 90, 92 83, 94 71 C86 76, 80 77, 75 77 C70 77, 64 76, 56 71 Z" fill="#27272a" stroke="#18181b" stroke-width="1.2" />
+              <!-- 宽大金袖与大金元宝 -->
+              <path d="M34 102 C28 114, 42 122, 58 114" fill="url(#csRobe)" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+              <path d="M116 102 C122 114, 108 122, 92 114" fill="url(#csRobe)" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
+              <circle cx="56" cy="111" r="5.5" fill="url(#csSkin)" stroke="#9a3412" stroke-width="1.3" />
+              <circle cx="94" cy="111" r="5.5" fill="url(#csSkin)" stroke="#9a3412" stroke-width="1.3" />
+              <ellipse cx="75" cy="98" rx="14" ry="8.5" fill="#fef08a" stroke="#b45309" stroke-width="1.5" />
+              <ellipse cx="71" cy="95" rx="5" ry="2.5" fill="#ffffff" opacity="0.75" />
+              <path d="M50 100 C54 117, 64 120, 75 120 C86 120, 96 117, 100 100 C92 106, 84 107, 75 107 C66 107, 58 106, 50 100 Z" fill="url(#csGold)" stroke="#92400e" stroke-width="1.6" />
+            </svg>
+
+            <!-- 右：多渐变精绘 Q版贺岁瑞狮捧福字红包 -->
+            <svg class="mascot-right" viewBox="0 0 150 150" fill="none" style="width:136px;height:136px;right:16px;top:34px;">
+              <defs>
+                <radialGradient id="lionRed" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="#f97316" /><stop offset="55%" stop-color="#dc2626" /><stop offset="100%" stop-color="#991b1b" /></radialGradient>
+                <linearGradient id="lionFur" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" /><stop offset="100%" stop-color="#fde6c4" /></linearGradient>
+                <linearGradient id="lionGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef9c3" /><stop offset="50%" stop-color="#fbbf24" /><stop offset="100%" stop-color="#b45309" /></linearGradient>
+              </defs>
               <g style="animation:animFloat 2.8s ease-in-out infinite;">
-                <circle cx="34" cy="64" r="11" fill="#fbbf24" stroke="#92400e" stroke-width="1.4" />
-                <circle cx="84" cy="64" r="11" fill="#fbbf24" stroke="#92400e" stroke-width="1.4" />
-                <circle cx="42" cy="46" r="10" fill="#fde047" stroke="#92400e" stroke-width="1.3" />
-                <circle cx="76" cy="46" r="10" fill="#fde047" stroke="#92400e" stroke-width="1.3" />
-                <circle cx="59" cy="38" r="11" fill="#fde047" stroke="#92400e" stroke-width="1.4" />
-                <rect x="35" y="44" width="48" height="42" rx="19" fill="#dc2626" stroke="#fde047" stroke-width="2" />
-                <path d="M59 34 L54 45 H64 Z" fill="#fef08a" stroke="#b45309" stroke-width="1.2" />
-                <path d="M43 56 Q50 51 56 56" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" />
-                <path d="M62 56 Q68 51 75 56" stroke="#fde047" stroke-width="2.2" stroke-linecap="round" />
-                <circle cx="49" cy="63" r="5.5" fill="#ffffff" /><circle cx="50" cy="63" r="3" fill="#1f2937" />
-                <circle cx="69" cy="63" r="5.5" fill="#ffffff" /><circle cx="68" cy="63" r="3" fill="#1f2937" />
-                <ellipse cx="59" cy="71" rx="6" ry="4" fill="#fbbf24" stroke="#92400e" stroke-width="1.2" />
-                <path d="M48 77 Q59 85 70 77" stroke="#fde047" stroke-width="2" stroke-linecap="round" />
-                <rect x="45" y="88" width="28" height="32" rx="4" fill="#ef4444" stroke="#fde047" stroke-width="1.8" />
-                <path d="M45 96 Q59 104 73 96" stroke="#fde047" stroke-width="1.5" />
-                <circle cx="59" cy="103" r="5.5" fill="#fde047" />
-                <rect x="57" y="101" width="4" height="4" fill="#b91c1c" />
+                <!-- 飘浮小元宝 -->
+                <g transform="translate(22 36) rotate(-18)"><ellipse cx="0" cy="-2" rx="6" ry="3.5" fill="#fef08a" /><path d="M-10 -2 Q0 9 10 -2 Q0 2 -10 -2 Z" fill="url(#lionGold)" stroke="#92400e" stroke-width="0.9" /></g>
+                <!-- 蓬松白金狮鬃与身体 -->
+                <path d="M42 134 C44 100, 56 92, 75 92 C94 92, 106 100, 108 134 Z" fill="url(#lionRed)" stroke="#fde047" stroke-width="2" />
+                <circle cx="38" cy="72" r="14" fill="url(#lionFur)" stroke="#d97706" stroke-width="1.4" />
+                <circle cx="112" cy="72" r="14" fill="url(#lionFur)" stroke="#d97706" stroke-width="1.4" />
+                <circle cx="46" cy="48" r="13" fill="url(#lionFur)" stroke="#d97706" stroke-width="1.4" />
+                <circle cx="104" cy="48" r="13" fill="url(#lionFur)" stroke="#d97706" stroke-width="1.4" />
+                <circle cx="75" cy="38" r="14" fill="url(#lionFur)" stroke="#d97706" stroke-width="1.4" />
+                <!-- 瑞狮头冠与独角 -->
+                <rect x="42" y="44" width="66" height="52" rx="25" fill="url(#lionRed)" stroke="#fde047" stroke-width="2.2" />
+                <path d="M75 24 L68 42 H82 Z" fill="url(#lionGold)" stroke="#92400e" stroke-width="1.4" />
+                <circle cx="75" cy="48" r="6.5" fill="#38bdf8" stroke="#fde047" stroke-width="2" />
+                <!-- 灵动水汪汪大眼 -->
+                <path d="M48 58 Q58 50 68 58" stroke="#fffbeb" stroke-width="3.2" stroke-linecap="round" />
+                <path d="M82 58 Q92 50 102 58" stroke="#fffbeb" stroke-width="3.2" stroke-linecap="round" />
+                <circle cx="58" cy="68" r="9.5" fill="#ffffff" stroke="#92400e" stroke-width="1.2" />
+                <circle cx="59" cy="68" r="6" fill="#3b120e" /><circle cx="56.5" cy="65.5" r="2.2" fill="#ffffff" />
+                <circle cx="92" cy="68" r="9.5" fill="#ffffff" stroke="#92400e" stroke-width="1.2" />
+                <circle cx="91" cy="68" r="6" fill="#3b120e" /><circle cx="88.5" cy="65.5" r="2.2" fill="#ffffff" />
+                <!-- 蓬松白胡须与金鼻 -->
+                <path d="M40 82 Q58 92 75 84 Q92 92 110 82 Q102 98 75 96 Q48 98 40 82 Z" fill="url(#lionFur)" stroke="#d97706" stroke-width="1.3" />
+                <ellipse cx="75" cy="77" rx="7.5" ry="5" fill="url(#lionGold)" stroke="#92400e" stroke-width="1.3" />
+                <!-- 手捧福字大红包 -->
+                <g transform="translate(75 116) rotate(-5)">
+                  <rect x="-18" y="-20" width="36" height="42" rx="5" fill="#dc2626" stroke="#fde047" stroke-width="2" />
+                  <path d="M-18 -11 Q0 -1 18 -11" stroke="#fde047" stroke-width="1.6" />
+                  <circle cx="0" cy="4" r="10" fill="#fef08a" stroke="#b45309" stroke-width="1.2" />
+                  <text x="0" y="9" text-anchor="middle" fill="#b91c1c" font-size="13" font-weight="800" font-family="PingFang SC, serif">福</text>
+                </g>
+                <!-- 小肉爪 -->
+                <circle cx="53" cy="112" r="7" fill="url(#lionFur)" stroke="#d97706" stroke-width="1.4" />
+                <circle cx="97" cy="112" r="7" fill="url(#lionFur)" stroke="#d97706" stroke-width="1.4" />
               </g>
             </svg>
           </div>
@@ -1376,61 +1540,79 @@
             <div class="scifi-hud-tag">HYPERSPACE // REAL-TIME STREAM</div>
           </div>
 
-          <!-- 4. 萌宠治愈风格：左 Q版招财橘猫抱小鱼干 + 右 Q版微笑柴犬摇尾巴顶骨头爱心 -->
+          <!-- 4. 萌宠治愈风格（1:1 原设图）：左精绘 Q版招财橘猫抱蓝小鱼 + 右精绘 Q版微笑柴犬 -->
           <div class="stage-layer stage-pet">
-            <svg class="mascot-left" viewBox="0 0 130 130" fill="none" style="animation:animFloat 2.8s ease-in-out infinite;">
+            <svg class="mascot-left" viewBox="0 0 150 150" fill="none" style="width:138px;height:138px;left:18px;top:34px;animation:animFloat 3s ease-in-out infinite;">
+              <defs>
+                <radialGradient id="catFur" cx="45%" cy="35%" r="68%"><stop offset="0%" stop-color="#ffe3bd" /><stop offset="65%" stop-color="#fdb36e" /><stop offset="100%" stop-color="#ea8840" /></radialGradient>
+                <linearGradient id="fishBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#bae6fd" /><stop offset="100%" stop-color="#5b8fb9" /></linearGradient>
+              </defs>
+              <!-- 飘浮粉爱心与小爪印 -->
+              <path d="M118 46 C118 41, 125 40, 125 45 C125 50, 118 55, 118 55 C118 55, 111 50, 111 45 C111 40, 118 41, 118 46 Z" fill="#fb7185" opacity="0.85" />
+              <g fill="#f6a288" opacity="0.55" transform="translate(22 36) rotate(-18)"><ellipse cx="0" cy="3" rx="5" ry="3.8" /><circle cx="-5" cy="-2" r="1.9" /><circle cx="-1.8" cy="-4.2" r="1.9" /><circle cx="1.8" cy="-4.2" r="1.9" /><circle cx="5" cy="-1.8" r="1.9" /></g>
               <!-- 橘猫尾巴 -->
-              <path d="M32 98 C16 92, 16 74, 28 74" stroke="#fb923c" stroke-width="7" stroke-linecap="round" style="transform-origin:32px 98px;animation:animWag 2s ease-in-out infinite;" />
-              <!-- 圆滚滚身体 -->
-              <ellipse cx="65" cy="94" rx="28" ry="24" fill="#fdba74" stroke="#9a3412" stroke-width="1.8" />
-              <ellipse cx="65" cy="98" rx="16" ry="14" fill="#fff7ed" />
+              <path d="M36 114 C16 108, 16 84, 30 84" stroke="#ea8840" stroke-width="9" stroke-linecap="round" style="transform-origin:36px 114px;animation:animWag 2.1s ease-in-out infinite;" />
+              <!-- 圆滚滚身体与奶油肚皮 -->
+              <ellipse cx="74" cy="108" rx="32" ry="27" fill="url(#catFur)" stroke="#7c3f1c" stroke-width="1.9" />
+              <ellipse cx="74" cy="113" rx="19" ry="16" fill="#fffaf4" />
               <!-- 尖尖猫耳 -->
-              <path d="M40 50 L44 26 L60 40 Z" fill="#fb923c" stroke="#9a3412" stroke-width="1.8" stroke-linejoin="round" />
-              <path d="M90 50 L86 26 L70 40 Z" fill="#fb923c" stroke="#9a3412" stroke-width="1.8" stroke-linejoin="round" />
-              <path d="M45 46 L47 33 L55 41 Z" fill="#fecdd3" />
-              <path d="M85 46 L83 33 L75 41 Z" fill="#fecdd3" />
-              <!-- 圆圆猫头 -->
-              <circle cx="65" cy="58" r="26" fill="#fdba74" stroke="#9a3412" stroke-width="1.8" />
-              <!-- 额头橘猫条纹 -->
-              <path d="M65 34 V42 M58 36 L60 42 M72 36 L70 42" stroke="#ea580c" stroke-width="2.4" stroke-linecap="round" />
-              <!-- 开心弯弯眼与粉脸蛋 -->
-              <circle cx="54" cy="58" r="3.4" fill="#451a03" /><circle cx="53" cy="57" r="1.1" fill="#ffffff" />
-              <circle cx="76" cy="58" r="3.4" fill="#451a03" /><circle cx="75" cy="57" r="1.1" fill="#ffffff" />
-              <ellipse cx="47" cy="64" rx="4.5" ry="2.8" fill="#fda4af" opacity="0.85" />
-              <ellipse cx="83" cy="64" rx="4.5" ry="2.8" fill="#fda4af" opacity="0.85" />
-              <path d="M61 63 Q65 67 69 63" stroke="#9a3412" stroke-width="2" stroke-linecap="round" />
-              <!-- 小肉垫抱着小鱼干 -->
-              <ellipse cx="65" cy="94" rx="13" ry="6" fill="#38bdf8" stroke="#0369a1" stroke-width="1.4" />
-              <path d="M77 94 L85 88 V100 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.4" stroke-linejoin="round" />
-              <circle cx="58" cy="93" r="1.5" fill="#ffffff" />
-              <circle cx="50" cy="92" r="6" fill="#fff7ed" stroke="#9a3412" stroke-width="1.5" />
-              <circle cx="80" cy="92" r="6" fill="#fff7ed" stroke="#9a3412" stroke-width="1.5" />
+              <path d="M46 58 L50 28 L68 44 Z" fill="url(#catFur)" stroke="#7c3f1c" stroke-width="1.9" stroke-linejoin="round" />
+              <path d="M102 58 L98 28 L80 44 Z" fill="url(#catFur)" stroke="#7c3f1c" stroke-width="1.9" stroke-linejoin="round" />
+              <path d="M52 52 L54 36 L63 45 Z" fill="#fecdd3" />
+              <path d="M96 52 L94 36 L85 45 Z" fill="#fecdd3" />
+              <!-- 圆圆猫头与额头橘纹 -->
+              <ellipse cx="74" cy="68" rx="31" ry="27" fill="url(#catFur)" stroke="#7c3f1c" stroke-width="1.9" />
+              <path d="M74 42 V52 M65 44 L68 52 M83 44 L80 52" stroke="#d96828" stroke-width="2.8" stroke-linecap="round" />
+              <!-- 弯弯笑眼、胡须与腮红 -->
+              <path d="M57 67 Q62 61 67 67" stroke="#451a03" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M81 67 Q86 61 91 67" stroke="#451a03" stroke-width="2.6" stroke-linecap="round" />
+              <ellipse cx="53" cy="74" rx="5.5" ry="3.2" fill="#fda4af" opacity="0.85" />
+              <ellipse cx="95" cy="74" rx="5.5" ry="3.2" fill="#fda4af" opacity="0.85" />
+              <path d="M70 73 Q74 78 78 73" stroke="#7c3f1c" stroke-width="2.1" stroke-linecap="round" />
+              <path d="M38 69 L47 71 M37 75 L47 75 M101 71 L110 69 M101 75 L111 75" stroke="#7c3f1c" stroke-width="1.3" stroke-linecap="round" opacity="0.7" />
+              <!-- 怀抱蓝小鱼与小肉垫 -->
+              <g transform="translate(78 106) rotate(-18)">
+                <ellipse cx="0" cy="0" rx="16" ry="8" fill="url(#fishBlue)" stroke="#335c81" stroke-width="1.6" />
+                <path d="M14 0 L24 -7 V7 Z" fill="url(#fishBlue)" stroke="#335c81" stroke-width="1.6" stroke-linejoin="round" />
+                <circle cx="-8" cy="-1.5" r="1.8" fill="#ffffff" /><circle cx="-8" cy="-1.5" r="0.9" fill="#1e293b" />
+              </g>
+              <circle cx="58" cy="104" r="7" fill="#fffaf4" stroke="#7c3f1c" stroke-width="1.6" />
+              <circle cx="90" cy="106" r="7" fill="#fffaf4" stroke="#7c3f1c" stroke-width="1.6" />
             </svg>
 
-            <svg class="mascot-right" viewBox="0 0 130 130" fill="none" style="animation:animFloat 3.1s ease-in-out infinite;">
-              <!-- 漂浮粉色小爱心 -->
-              <path d="M28 34 C28 28, 36 27, 36 33 C36 39, 28 45, 28 45 C28 45, 20 39, 20 33 C20 27, 28 28, 28 34 Z" fill="#fb7185" style="animation:animSparkle 1.8s ease-in-out infinite;" />
+            <svg class="mascot-right" viewBox="0 0 150 150" fill="none" style="width:138px;height:138px;right:18px;top:34px;animation:animFloat 3.3s ease-in-out infinite;">
+              <defs>
+                <radialGradient id="shibaFur" cx="45%" cy="35%" r="68%"><stop offset="0%" stop-color="#fde09b" /><stop offset="60%" stop-color="#f0a44b" /><stop offset="100%" stop-color="#c97727" /></radialGradient>
+                <linearGradient id="bellGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef9c3" /><stop offset="100%" stop-color="#d97706" /></linearGradient>
+              </defs>
+              <!-- 飘浮小爪印 -->
+              <g fill="#f5949b" opacity="0.55" transform="translate(128 38) rotate(16)"><ellipse cx="0" cy="3" rx="5" ry="3.8" /><circle cx="-5" cy="-2" r="1.9" /><circle cx="-1.8" cy="-4.2" r="1.9" /><circle cx="1.8" cy="-4.2" r="1.9" /><circle cx="5" cy="-1.8" r="1.9" /></g>
               <!-- 柴犬卷尾巴 -->
-              <path d="M94 94 C110 88, 110 70, 98 72" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" style="transform-origin:94px 94px;animation:animWag 1.7s ease-in-out infinite;" />
-              <!-- 柴犬身体 -->
-              <ellipse cx="66" cy="94" rx="26" ry="22" fill="#f59e0b" stroke="#78350f" stroke-width="1.8" />
-              <ellipse cx="66" cy="98" rx="15" ry="14" fill="#fffbeb" />
-              <!-- 柴犬耳朵 -->
-              <path d="M42 52 L46 28 L60 42 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round" />
-              <path d="M90 52 L86 28 L72 42 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M106 108 C126 100, 126 76, 110 78" stroke="#e59238" stroke-width="9" stroke-linecap="round" style="transform-origin:106px 108px;animation:animWag 1.8s ease-in-out infinite;" />
+              <!-- 柴犬身体与奶油胸毛 -->
+              <ellipse cx="74" cy="108" rx="30" ry="25" fill="url(#shibaFur)" stroke="#6b3714" stroke-width="1.9" />
+              <ellipse cx="74" cy="113" rx="18" ry="16" fill="#fffcf5" />
+              <!-- 柴犬立耳 -->
+              <path d="M48 58 L52 29 L69 45 Z" fill="url(#shibaFur)" stroke="#6b3714" stroke-width="1.9" stroke-linejoin="round" />
+              <path d="M100 58 L96 29 L79 45 Z" fill="url(#shibaFur)" stroke="#6b3714" stroke-width="1.9" stroke-linejoin="round" />
+              <path d="M54 52 L56 37 L64 46 Z" fill="#fde6c4" />
+              <path d="M94 52 L92 37 L84 46 Z" fill="#fde6c4" />
               <!-- 柴犬圆脸与白色双颊 -->
-              <circle cx="66" cy="58" r="26" fill="#f59e0b" stroke="#78350f" stroke-width="1.8" />
-              <path d="M42 62 C44 82, 88 82, 90 62 C82 62, 74 56, 66 56 C58 56, 50 62, 42 62 Z" fill="#fffbeb" />
-              <!-- 豆豆眉与笑眼 -->
-              <circle cx="56" cy="48" r="2.4" fill="#fffbeb" /><circle cx="76" cy="48" r="2.4" fill="#fffbeb" />
-              <path d="M52 58 Q56 53 60 58" stroke="#451a03" stroke-width="2.3" stroke-linecap="round" />
-              <path d="M72 58 Q76 53 80 58" stroke="#451a03" stroke-width="2.3" stroke-linecap="round" />
-              <ellipse cx="66" cy="63" rx="4" ry="2.8" fill="#451a03" />
-              <!-- 吐舌头微笑 -->
-              <path d="M62 68 Q66 77 70 68 Z" fill="#fb7185" stroke="#be123c" stroke-width="1" />
-              <!-- 脖子红领结 -->
-              <path d="M50 82 Q66 88 82 82" stroke="#f43f5e" stroke-width="4" stroke-linecap="round" />
-              <circle cx="66" cy="86" r="4" fill="#fde047" stroke="#b45309" stroke-width="1.2" />
+              <ellipse cx="74" cy="68" rx="31" ry="27" fill="url(#shibaFur)" stroke="#6b3714" stroke-width="1.9" />
+              <path d="M45 72 C48 96, 100 96, 103 72 C94 72, 84 64, 74 64 C64 64, 54 72, 45 72 Z" fill="#fffcf5" />
+              <!-- 豆豆眉与水灵黑眼 -->
+              <ellipse cx="62" cy="56" rx="3.2" ry="2.2" fill="#fffcf5" />
+              <ellipse cx="86" cy="56" rx="3.2" ry="2.2" fill="#fffcf5" />
+              <circle cx="61" cy="66" r="3.8" fill="#3b1c0b" /><circle cx="59.8" cy="64.8" r="1.3" fill="#ffffff" />
+              <circle cx="87" cy="66" r="3.8" fill="#3b1c0b" /><circle cx="85.8" cy="64.8" r="1.3" fill="#ffffff" />
+              <ellipse cx="53" cy="74" rx="5" ry="3" fill="#fda4af" opacity="0.75" />
+              <ellipse cx="95" cy="74" rx="5" ry="3" fill="#fda4af" opacity="0.75" />
+              <!-- 小黑鼻与开心吐舌微笑 -->
+              <ellipse cx="74" cy="72" rx="4.6" ry="3.2" fill="#3b1c0b" />
+              <path d="M67 77 Q74 88 81 77 Z" fill="#fb7185" stroke="#be123c" stroke-width="1.2" />
+              <!-- 红项圈与金铃铛 -->
+              <path d="M54 94 Q74 101 94 94" stroke="#e11d48" stroke-width="5" stroke-linecap="round" />
+              <circle cx="74" cy="99" r="5.5" fill="url(#bellGold)" stroke="#92400e" stroke-width="1.3" />
             </svg>
           </div>
         </div>
@@ -1438,7 +1620,7 @@
         <div class="hero-content">
           <div class="hero-top">
             <span class="pill idle" id="statusPill">等待早上打卡</span>
-            <span style="font-size:12px;opacity:0.8;" id="countdownLabel">今日班次 09:00 - 18:30</span>
+            <span style="font-size:12px;opacity:0.82;" id="countdownLabel">今日班次 09:00 - 18:30</span>
           </div>
 
           <div class="big-money" id="bigMoney">¥0.00</div>
@@ -1449,38 +1631,42 @@
           </div>
 
           <div class="btn-row">
+            <button class="btn-ot" id="overtimeBtn">🔥 开始加班</button>
             <button class="btn-primary" id="startBtn">▶ 早上打卡 · 开始计时</button>
             <button class="btn-ghost" id="resetBtn" style="display:none;">↺ 重新核对</button>
-            <button class="btn-ot" id="overtimeBtn">🔥 开始加班</button>
           </div>
+        </div>
+      </div>
 
-          <div class="kpi-grid">
-            <div class="kpi">
-              <div class="kpi-label">本职已赚</div>
-              <div class="kpi-val pos" id="kpiBase">¥0.00</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-label">今日额外营收</div>
-              <div class="kpi-val pos" id="kpiExtra">¥0.00</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-label">固定摊销 + 真实花销</div>
-              <div class="kpi-val neg" id="kpiCost">¥0.00</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-label">当前真实净结余</div>
-              <div class="kpi-val" id="kpiNet">¥0.00</div>
-            </div>
+      <!-- 4 张独立 KPI 卡片（移出主舞台，1:1 还原原设图四卡并排结构） -->
+      <div class="kpi-grid today-kpis">
+        <div class="kpi">
+          <div class="kpi-label">本职已赚</div>
+          <div class="kpi-val pos" id="kpiBase">¥0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">今日额外营收</div>
+          <div class="kpi-val pos" id="kpiExtra">¥0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">固定摊销 + 真实花销</div>
+          <div class="kpi-val neg" id="kpiCost">¥0.00</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">当前真实净结余</div>
+          <div class="kpi-val" id="kpiNet">¥0.00</div>
+        </div>
+      </div>
+
+      <!-- 独立回本进度条 -->
+      <div class="card breakeven-strip">
+        <div class="bar-wrap">
+          <div class="bar-head">
+            <span id="breakevenLabel">🏠 今日回本进度</span>
+            <span id="breakevenRight">0%</span>
           </div>
-
-          <div class="bar-wrap">
-            <div class="bar-head">
-              <span id="breakevenLabel">🏠 今日回本进度</span>
-              <span id="breakevenRight">0%</span>
-            </div>
-            <div class="bar">
-              <div class="bar-fill warn" id="breakevenFill"></div>
-            </div>
+          <div class="bar">
+            <div class="bar-fill warn" id="breakevenFill"></div>
           </div>
         </div>
       </div>
