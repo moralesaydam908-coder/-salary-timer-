@@ -173,144 +173,123 @@
     [data-style="scifi"] .sidebar-fx-scifi { display: block; }
     [data-style="pet"] .sidebar-fx-pet { display: block; }
 
-    /* 极简纯白：纯白高级感 + 柔和点缀性渐隐细线区分板块 + 轻柔暗影波动 */
+    /* 极简纯白：零多余线条，靠纯白/极浅灰双层明度差与详略密度建立高级层次感 */
     @keyframes animShadowDrift {
-      0% { transform: translate(-16%, -8%) rotate(-6deg); opacity: 0.4; }
+      0% { transform: translate(-16%, -8%) rotate(-6deg); opacity: 0.42; }
       50% { transform: translate(16%, 8%) rotate(6deg); opacity: 0.85; }
-      100% { transform: translate(-16%, -8%) rotate(-6deg); opacity: 0.4; }
+      100% { transform: translate(-16%, -8%) rotate(-6deg); opacity: 0.42; }
     }
     [data-style="minimal"] .sidebar {
-      background: #ffffff;
+      background: #f7f7f8;
       border-right: none;
       box-shadow: none;
     }
-    [data-style="minimal"] .sidebar::after {
-      content: "";
-      position: absolute;
-      top: 28px;
-      bottom: 28px;
-      right: 0;
-      width: 1px;
-      background: linear-gradient(180deg, transparent, rgba(17, 24, 39, 0.09) 20%, rgba(17, 24, 39, 0.09) 80%, transparent);
-      pointer-events: none;
-    }
     [data-style="minimal"] .brand {
       border-bottom: none;
-      position: relative;
-    }
-    [data-style="minimal"] .brand::after {
-      content: "";
-      position: absolute;
-      left: 8px;
-      right: 24px;
-      bottom: 0;
-      height: 1px;
-      background: linear-gradient(90deg, rgba(17, 24, 39, 0.1), transparent);
+      padding-bottom: 12px;
     }
     [data-style="minimal"] .brand-icon {
-      background: #ffffff;
-      color: #27272a;
-      border: 1px solid rgba(17, 24, 39, 0.14);
+      background: #111827;
+      color: #ffffff;
+      border: none;
       border-radius: 50%;
-      box-shadow: none;
+      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.14);
+    }
+    [data-style="minimal"] .nav-btn::before {
+      display: none;
+    }
+    [data-style="minimal"] .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.72);
+      color: #111827;
+    }
+    [data-style="minimal"] .nav-btn.active {
+      background: #ffffff;
+      color: #111827;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.045);
     }
     [data-style="minimal"] .card {
-      background: #ffffff;
+      background: #f7f7f8;
       border: none;
-      position: relative;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.022);
-    }
-    [data-style="minimal"] .card::before {
-      content: "";
-      position: absolute;
-      left: 24px;
-      right: 24px;
-      top: 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(17, 24, 39, 0.09), transparent);
-      pointer-events: none;
+      box-shadow: none;
+      padding: 20px 22px;
     }
     [data-style="minimal"] .hero-card {
+      background: #ffffff;
       border: none;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.032);
+      padding: 26px 26px 22px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.048), 0 1px 3px rgba(0, 0, 0, 0.025);
     }
     [data-style="minimal"] .kpi {
-      background: transparent;
+      background: #f7f7f8;
       border: none;
-      position: relative;
-      border-radius: 0;
-      padding: 14px 10px;
-    }
-    [data-style="minimal"] .kpi::before {
-      content: "";
-      position: absolute;
-      left: 10px;
-      width: 28px;
-      top: 0;
-      height: 1px;
-      background: rgba(17, 24, 39, 0.18);
+      border-radius: 14px;
+      padding: 14px 16px;
     }
     [data-style="minimal"] .tx-item {
-      background: transparent;
+      background: #ffffff;
       border: none;
-      border-bottom: 1px solid rgba(17, 24, 39, 0.055);
-      border-radius: 0;
-      padding: 11px 6px;
+      border-radius: 12px;
+      padding: 11px 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+    [data-style="minimal"] .fixed-item {
+      background: #ffffff;
+      border: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
     }
     [data-style="minimal"] .page-head {
       background: transparent;
       border: none;
-      position: relative;
-      padding: 6px 4px 14px;
-    }
-    [data-style="minimal"] .page-head::after {
-      content: "";
-      position: absolute;
-      left: 4px;
-      right: 4px;
-      bottom: 0;
-      height: 1px;
-      background: linear-gradient(90deg, rgba(17, 24, 39, 0.1), rgba(17, 24, 39, 0.04) 60%, transparent);
+      padding: 4px 4px 8px;
     }
     [data-style="minimal"] .theme-head-tag {
       background: #f4f4f5;
-      color: #71717a;
+      color: #52525b;
       border: none;
       font-weight: 500;
     }
     [data-style="minimal"] .style-btn {
-      background: #f5f5f6;
+      background: #ffffff;
       border: none;
       border-radius: 999px;
       color: #52525b;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
     [data-style="minimal"] .style-btn.active {
-      background: #27272a;
+      background: #111827;
       color: #ffffff;
+      box-shadow: 0 3px 10px rgba(17, 24, 39, 0.16);
     }
     [data-style="minimal"] .small-action {
-      background: #f5f5f6;
+      background: #ffffff;
       border: none;
       border-radius: 12px;
       color: #52525b;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
     [data-style="minimal"] .offwork-badge {
-      background: #f7f7f8;
+      background: #f4f4f5;
       border: none;
       color: #52525b;
     }
     [data-style="minimal"] .btn-ot:not(.active) {
-      background: #f5f5f6;
+      background: #f4f4f5;
       border: none;
-      color: #27272a;
+      color: #111827;
     }
     [data-style="minimal"] .switch-pills {
-      background: #f5f5f6;
+      background: #f4f4f5;
       border: none;
     }
-    [data-style="minimal"] input, [data-style="minimal"] select {
-      background: #f7f7f8;
+    [data-style="minimal"] .chip {
+      background: #ffffff;
       border: none;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    [data-style="minimal"] input, [data-style="minimal"] select {
+      background: #ffffff;
+      border: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.035);
     }
     .minimal-shadow-wave {
       position: absolute;
@@ -736,9 +715,12 @@
 
     [data-style="scifi"] .hero-card {
       border: 1px solid rgba(34, 211, 238, 0.5);
+      padding: 16px 20px;
       box-shadow: 0 0 30px rgba(34, 211, 238, 0.14), inset 0 0 24px rgba(99, 102, 241, 0.12);
     }
     [data-style="scifi"] .hero-card .big-money {
+      margin: 12px 0 6px;
+      font-size: 48px;
       text-shadow: 0 0 18px rgba(34, 211, 238, 0.55);
     }
 
@@ -1369,9 +1351,9 @@
             </svg>
           </div>
 
-          <!-- 3. 科幻星际风格（精简聚焦）：仅保留左 黑洞虫洞漩涡 + 右 利落星际飞船，聚焦主数字更高级 -->
+          <!-- 3. 科幻星际风格（精简聚焦 + 精巧比例）：左小黑洞 + 右小星舰，比例更克制协调 -->
           <div class="stage-layer stage-scifi">
-            <svg class="mascot-left" viewBox="0 0 130 130" fill="none" style="width:110px;height:110px;top:46px;">
+            <svg class="mascot-left" viewBox="0 0 130 130" fill="none" style="width:78px;height:78px;left:20px;top:52px;opacity:0.82;">
               <g style="transform-origin:65px 65px;animation:animSpin 14s linear infinite;">
                 <ellipse cx="65" cy="65" rx="46" ry="17" stroke="#a855f7" stroke-width="1.8" stroke-dasharray="12 6" opacity="0.78" />
                 <ellipse cx="65" cy="65" rx="33" ry="11" stroke="#22d3ee" stroke-width="1.6" opacity="0.88" />
@@ -1380,7 +1362,7 @@
               <circle cx="65" cy="65" r="10" fill="#000000" stroke="#a855f7" stroke-width="1.2" />
             </svg>
 
-            <svg class="mascot-right" viewBox="0 0 140 130" fill="none" style="width:116px;height:116px;top:44px;">
+            <svg class="mascot-right" viewBox="0 0 140 130" fill="none" style="width:84px;height:84px;right:20px;top:48px;opacity:0.84;">
               <g style="animation:animShipCruise 4.2s ease-in-out infinite;">
                 <line x1="96" y1="66" x2="134" y2="59" stroke="#f43f5e" stroke-width="2.2" stroke-linecap="round" style="transform-origin:96px 66px;animation:animLaser 1.1s ease-in-out infinite;" />
                 <path d="M24 70 L6 65 L12 70 L6 75 Z" fill="#22d3ee" style="transform-origin:24px 70px;animation:animThruster 0.35s ease-in-out infinite;" />
