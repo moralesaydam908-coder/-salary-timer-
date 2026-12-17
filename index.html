@@ -1816,7 +1816,7 @@
       <!-- 4 张独立 KPI 卡片（移出主舞台，1:1 还原原设图四卡并排结构） -->
       <div class="kpi-grid today-kpis">
         <div class="kpi">
-          <div class="kpi-label">本职已赚</div>
+          <div class="kpi-label" id="kpiBaseLabel">本职税后已赚</div>
           <div class="kpi-val pos" id="kpiBase">¥0.00</div>
         </div>
         <div class="kpi">
@@ -2029,6 +2029,104 @@
         </div>
       </div>
 
+      <!-- 税后实发、五险一金与个税精算 -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <h3 style="font-size:14px;">🧾 税后实发与五险一金精算（中国个税 7 级累进）</h3>
+          <span style="font-size:12px;color:var(--muted);">支持社保/公积金基数分别设定</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>计薪口径（决定看板和悬浮窗显示税前还是税后）</label>
+            <select id="setTaxMode">
+              <option value="gross_to_net">按上方税前月薪自动扣除五险一金和个税（显示税后实发）</option>
+              <option value="direct">上方已直接填税后到手月薪（不再重复扣税）</option>
+            </select>
+          </div>
+          <div class="field" id="taxMethodWrap">
+            <label>个人所得税计算方式</label>
+            <select id="setTaxCalcMethod">
+              <option value="annual_avg">全年均摊税后（每月日薪稳定，推荐）</option>
+              <option value="monthly_cum">当月累计预扣法（按当前月份真实还原工资条跳档）</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="taxDetailWrap" style="margin-top:12px;">
+          <div class="form-grid">
+            <div class="field">
+              <label style="display:flex;justify-content:space-between;align-items:center;">
+                <span>社保缴纳基数（元/月）</span>
+                <span style="font-weight:400;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                  <input type="checkbox" id="setCustomSocialBase" style="width:14px;height:14px;" /> 自定义基数
+                </span>
+              </label>
+              <input type="number" id="setSocialBase" min="0" step="500" placeholder="默认跟随税前月薪" />
+            </div>
+            <div class="field">
+              <label style="display:flex;justify-content:space-between;align-items:center;">
+                <span>公积金缴纳基数（元/月）</span>
+                <span style="font-weight:400;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                  <input type="checkbox" id="setCustomHousingBase" style="width:14px;height:14px;" /> 单独设置基数
+                </span>
+              </label>
+              <input type="number" id="setHousingBase" min="0" step="500" placeholder="默认跟随社保基数" />
+            </div>
+
+            <div class="field">
+              <label>五险个人比例：养老(%) / 医疗(%) / 失业(%) / 大病(元)</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;">
+                <input type="number" id="setPensionRate" min="0" max="20" step="0.5" title="养老个人比例%" placeholder="养老8" />
+                <input type="number" id="setMedicalRate" min="0" max="10" step="0.5" title="医疗个人比例%" placeholder="医疗2" />
+                <input type="number" id="setUnemploymentRate" min="0" max="5" step="0.1" title="失业个人比例%" placeholder="失业0.5" />
+                <input type="number" id="setMedicalExtra" min="0" max="50" step="1" title="大病医疗固定元" placeholder="大病3" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>公积金个人缴纳比例（%，快捷点选或手输）</label>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <input type="number" id="setHousingRate" min="0" max="12" step="1" style="width:76px;flex-shrink:0;" />
+                <button class="chip" type="button" data-hrate="5">5%</button>
+                <button class="chip" type="button" data-hrate="7">7%</button>
+                <button class="chip" type="button" data-hrate="8">8%</button>
+                <button class="chip" type="button" data-hrate="10">10%</button>
+                <button class="chip" type="button" data-hrate="12">12%</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>个税专项附加扣除合计（元/月，起征点已自动减 5000）</label>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <input type="number" id="setSpecialDeduction" min="0" step="100" style="width:105px;flex-shrink:0;" />
+                <button class="chip" type="button" data-sded="1500">+租房1500</button>
+                <button class="chip" type="button" data-sded="1000">+房贷1000</button>
+                <button class="chip" type="button" data-sded="3000">+老人3000</button>
+                <button class="chip" type="button" data-sded="2000">+子女2000</button>
+                <button class="chip" type="button" data-sded="0">清零</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>税后显示与加班计税偏好</label>
+              <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px;font-size:12px;">
+                <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500;cursor:pointer;">
+                  <input type="checkbox" id="setShowHousingPerk" style="width:15px;height:15px;" /> 明细中顺带提示「双边公积金入账」（不计入银行卡到手）
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;margin:0;font-weight:500;cursor:pointer;">
+                  <input type="checkbox" id="setOvertimeAfterTax" style="width:15px;height:15px;" /> 有偿加班费按当前边际税率自动折算税后实得
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="insight-box" id="taxPreviewBox" style="margin-top:12px;font-size:12px;">
+          正在试算月度税后工资条...
+        </div>
+      </div>
+
       <!-- 加班工资与每日上限规则 -->
       <div class="card">
         <h3 style="font-size:14px;margin-bottom:4px;">🔥 加班工资与每日上限规则</h3>
@@ -2125,6 +2223,80 @@
       return Math.max(0, (toSec - fromSec) - overlap);
     }
 
+    function calcAnnualChinaTax(annualTaxable) {
+      const t = Math.max(0, Number(annualTaxable) || 0);
+      if (t <= 36000) return { tax: t * 0.03, rate: 0.03 };
+      if (t <= 144000) return { tax: t * 0.10 - 2520, rate: 0.10 };
+      if (t <= 300000) return { tax: t * 0.20 - 16920, rate: 0.20 };
+      if (t <= 420000) return { tax: t * 0.25 - 31920, rate: 0.25 };
+      if (t <= 660000) return { tax: t * 0.30 - 52920, rate: 0.30 };
+      if (t <= 960000) return { tax: t * 0.35 - 85920, rate: 0.35 };
+      return { tax: t * 0.45 - 181920, rate: 0.45 };
+    }
+
+    function calcTaxBreakdown(c, grossMonthly) {
+      const isTaxCalc = c.taxMode === 'gross_to_net';
+      if (!isTaxCalc) {
+        return {
+          isTaxCalc: false,
+          grossMonthly,
+          netMonthly: grossMonthly,
+          socialBase: grossMonthly,
+          housingBase: grossMonthly,
+          socialPersonal: 0,
+          housingPersonal: 0,
+          socialHousingPersonal: 0,
+          housingDouble: 0,
+          monthlyTaxable: 0,
+          monthlyTax: 0,
+          marginalRate: 0
+        };
+      }
+      const socialBase = c.customSocialBase ? Math.max(0, Number(c.socialBase) || 0) : grossMonthly;
+      const housingBase = c.customHousingBase ? Math.max(0, Number(c.housingBase) || 0) : socialBase;
+      const pensionRate = Math.max(0, Number(c.pensionRate ?? 8)) / 100;
+      const medicalRate = Math.max(0, Number(c.medicalRate ?? 2)) / 100;
+      const medicalExtra = Math.max(0, Number(c.medicalExtra ?? 3));
+      const unempRate = Math.max(0, Number(c.unemploymentRate ?? 0.5)) / 100;
+      const housingRate = Math.max(0, Number(c.housingRate ?? 12)) / 100;
+      const specialDed = Math.max(0, Number(c.specialDeduction ?? 0));
+
+      const socialPersonal = socialBase * (pensionRate + medicalRate + unempRate) + (socialBase > 0 ? medicalExtra : 0);
+      const housingPersonal = housingBase * housingRate;
+      const socialHousingPersonal = socialPersonal + housingPersonal;
+      const housingDouble = housingPersonal * 2;
+      const monthlyTaxable = Math.max(0, grossMonthly - socialHousingPersonal - 5000 - specialDed);
+
+      let monthlyTax = 0;
+      let marginalRate = 0;
+      if (c.taxCalcMethod === 'monthly_cum') {
+        const curMonth = new Date().getMonth() + 1;
+        const nowRes = calcAnnualChinaTax(monthlyTaxable * curMonth);
+        const prevRes = calcAnnualChinaTax(monthlyTaxable * (curMonth - 1));
+        monthlyTax = Math.max(0, nowRes.tax - prevRes.tax);
+        marginalRate = nowRes.rate;
+      } else {
+        const annRes = calcAnnualChinaTax(monthlyTaxable * 12);
+        monthlyTax = annRes.tax / 12;
+        marginalRate = annRes.rate;
+      }
+      const netMonthly = Math.max(0, grossMonthly - socialHousingPersonal - monthlyTax);
+      return {
+        isTaxCalc: true,
+        grossMonthly,
+        netMonthly,
+        socialBase,
+        housingBase,
+        socialPersonal,
+        housingPersonal,
+        socialHousingPersonal,
+        housingDouble,
+        monthlyTaxable,
+        monthlyTax,
+        marginalRate
+      };
+    }
+
     function getScheduleMetrics(c) {
       const start = timeToSec(c.workStart);
       const lStart = timeToSec(c.lunchStart);
@@ -2133,13 +2305,20 @@
       const totalSec = Math.max(60, (end - start) - Math.max(0, lEnd - lStart));
       const sMid = ((Number(c.salaryMin) || 0) + (Number(c.salaryMax) || Number(c.salaryMin) || 0)) / 2;
       const days = Math.max(1, Number(c.workDays) || 21.75);
-      const dayPay = sMid / days;
+      const taxInfo = calcTaxBreakdown(c, sMid);
+      const grossDayPay = sMid / days;
+      const dayPay = taxInfo.netMonthly / days;
       const secRate = dayPay / totalSec;
+      const grossSecRate = grossDayPay / totalSec;
       const enabledFixed = (c.fixedItems || []).filter(i => i.enabled !== false);
       const fixedMonthly = enabledFixed.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
       const fixedSubMonthly = enabledFixed.filter(i => i.category === '长期订阅').reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
       const fixedDaily = fixedMonthly / days;
-      return { start, lStart, lEnd, end, totalSec, sMid, days, dayPay, secRate, fixedMonthly, fixedSubMonthly, fixedDaily };
+      return {
+        start, lStart, lEnd, end, totalSec, sMid, days,
+        grossDayPay, dayPay, secRate, grossSecRate, taxInfo,
+        fixedMonthly, fixedSubMonthly, fixedDaily
+      };
     }
 
     async function persist() {
@@ -2290,7 +2469,7 @@
         else { status = 'working'; workedSec = calcEffectiveSeconds(startSec, nowSec, m.lStart, m.lEnd); }
       }
 
-      // 加班时长、有偿/无偿判断与每日加班上限计算
+      // 加班时长、有偿/无偿判断、每日上限与税后折算
       const isSameDay = s.date === today;
       const isOtActive = isSameDay && !!s.overtimeActive && !!s.overtimeStartTs;
       const otSec = (isSameDay ? (Number(s.overtimeAccumSec) || 0) : 0)
@@ -2298,11 +2477,12 @@
       const maxOtHours = Math.max(0, Number(c.overtimeMaxHours) || 0);
       const billableOtSec = maxOtHours > 0 ? Math.min(otSec, maxOtHours * 3600) : otSec;
       const otCapReached = maxOtHours > 0 && otSec >= maxOtHours * 3600;
-      const normalHourly = m.secRate * 3600;
-      const otHourly = c.overtimePaid
+      const normalHourly = (m.taxInfo.isTaxCalc ? m.grossSecRate : m.secRate) * 3600;
+      const otHourlyGross = c.overtimePaid
         ? (c.overtimeRateType === 'fixed' ? (Number(c.overtimeHourly) || 0) : normalHourly * (Number(c.overtimeMultiplier) || 1.5))
         : 0;
-      const overtimeEarned = c.overtimePaid ? (billableOtSec / 3600) * otHourly : 0;
+      const otTaxFactor = (m.taxInfo.isTaxCalc && c.overtimeAfterTax !== false) ? (1 - m.taxInfo.marginalRate) : 1;
+      const overtimeEarned = c.overtimePaid ? (billableOtSec / 3600) * otHourlyGross * otTaxFactor : 0;
 
       // 离下班倒计时 & 加班状态条
       const offworkEl = document.getElementById('offworkCountdown');
@@ -2332,6 +2512,12 @@
       otBtn.textContent = isOtActive ? '🛑 结束加班' : '🔥 开始加班';
 
       const baseEarned = workedSec * m.secRate;
+      const grossBaseEarned = workedSec * m.grossSecRate;
+      const workProgress = Math.min(1, workedSec / m.totalSec);
+      const earnedSocialHousing = (m.taxInfo.socialHousingPersonal / m.days) * workProgress;
+      const earnedTax = (m.taxInfo.monthlyTax / m.days) * workProgress;
+      const earnedHousingDouble = (m.taxInfo.housingDouble / m.days) * workProgress;
+
       const totalIncome = baseEarned + overtimeEarned + todayExtraInc;
       const totalCost = m.fixedDaily + todayExp;
       const net = totalIncome - totalCost;
@@ -2343,10 +2529,15 @@
       bigEl.classList.toggle('neg', bigVal < 0);
 
       const otPartText = overtimeEarned > 0 ? ` + 加班 ¥${overtimeEarned.toFixed(2)}` : '';
+      const taxDetailText = m.taxInfo.isTaxCalc
+        ? `今日税前 ¥${grossBaseEarned.toFixed(2)} − 五险一金 ¥${earnedSocialHousing.toFixed(2)} − 个税 ¥${earnedTax.toFixed(2)} = 税后本职 ¥${baseEarned.toFixed(2)}${c.showHousingPerk !== false ? `（另含双边公积金 +¥${earnedHousingDouble.toFixed(1)}）` : ''} · `
+        : '';
       document.getElementById('bigSub').textContent = c.displayMode === 'net'
-        ? `总收入 ¥${totalIncome.toFixed(2)}（本职 ¥${baseEarned.toFixed(2)}${otPartText} + 额外 ¥${todayExtraInc.toFixed(2)}） − 总支出 ¥${totalCost.toFixed(2)}（固定 ¥${m.fixedDaily.toFixed(1)} + 真实 ¥${todayExp.toFixed(1)}）`
-        : `本职已赚 ¥${baseEarned.toFixed(2)}${otPartText} + 今日额外营收 ¥${todayExtraInc.toFixed(2)}`;
+        ? `${taxDetailText}税后总收入 ¥${totalIncome.toFixed(2)}（本职 ¥${baseEarned.toFixed(2)}${otPartText} + 额外 ¥${todayExtraInc.toFixed(2)}） − 总支出 ¥${totalCost.toFixed(2)}（固定 ¥${m.fixedDaily.toFixed(1)} + 真实 ¥${todayExp.toFixed(1)}）`
+        : `${taxDetailText}本职已赚 ¥${baseEarned.toFixed(2)}${otPartText} + 今日额外营收 ¥${todayExtraInc.toFixed(2)}`;
 
+      const kpiBaseLabelEl = document.getElementById('kpiBaseLabel');
+      if (kpiBaseLabelEl) kpiBaseLabelEl.textContent = m.taxInfo.isTaxCalc ? '本职税后已赚' : '本职已赚';
       document.getElementById('kpiBase').textContent = overtimeEarned > 0
         ? `¥${(baseEarned + overtimeEarned).toFixed(2)}`
         : `¥${baseEarned.toFixed(2)}`;
@@ -2628,12 +2819,59 @@
       document.getElementById('otMultiplierWrap').style.display = (paid && rateType === 'multiplier') ? 'block' : 'none';
       document.getElementById('otHourlyWrap').style.display = (paid && rateType === 'fixed') ? 'block' : 'none';
 
-      const normalHourly = m.secRate * 3600;
-      const otHourly = rateType === 'fixed' ? fixedH : normalHourly * mult;
+      const normalHourly = (m.taxInfo.isTaxCalc ? m.grossSecRate : m.secRate) * 3600;
+      const otHourlyGross = rateType === 'fixed' ? fixedH : normalHourly * mult;
+      const otTaxFactor = (m.taxInfo.isTaxCalc && c.overtimeAfterTax !== false) ? (1 - m.taxInfo.marginalRate) : 1;
+      const otHourly = otHourlyGross * otTaxFactor;
       const capText = maxH > 0 ? `每日计薪上限 ${maxH} 小时（封顶 ¥${(otHourly * maxH).toFixed(1)}）` : '不设每日上限';
       document.getElementById('otRuleSummary').textContent = paid
-        ? `当前规则：有偿加班 · 加班时薪 ¥${otHourly.toFixed(1)}/小时 · ${capText}`
+        ? `当前规则：有偿加班 · ${m.taxInfo.isTaxCalc && c.overtimeAfterTax !== false ? '税后' : ''}加班时薪 ¥${otHourly.toFixed(1)}/小时 · ${capText}`
         : `当前规则：无偿加班 · 点击“开始加班”仅记录加班时长，不增加收入`;
+
+      // 税后与五险一金精算 UI 同步
+      const taxMode = c.taxMode || 'gross_to_net';
+      const isTaxCalc = taxMode === 'gross_to_net';
+      document.getElementById('setTaxMode').value = taxMode;
+      document.getElementById('setTaxCalcMethod').value = c.taxCalcMethod || 'annual_avg';
+      document.getElementById('taxMethodWrap').style.display = isTaxCalc ? 'block' : 'none';
+      document.getElementById('taxDetailWrap').style.display = isTaxCalc ? 'block' : 'none';
+
+      const customSocial = !!c.customSocialBase;
+      const customHousing = !!c.customHousingBase;
+      document.getElementById('setCustomSocialBase').checked = customSocial;
+      document.getElementById('setCustomHousingBase').checked = customHousing;
+      const socialInp = document.getElementById('setSocialBase');
+      socialInp.disabled = !customSocial;
+      socialInp.value = customSocial ? (Number(c.socialBase) || 0) : Math.round(m.sMid);
+      const housingInp = document.getElementById('setHousingBase');
+      housingInp.disabled = !customHousing;
+      housingInp.value = customHousing ? (Number(c.housingBase) || 0) : Math.round(m.taxInfo.socialBase);
+
+      document.getElementById('setPensionRate').value = c.pensionRate ?? 8;
+      document.getElementById('setMedicalRate').value = c.medicalRate ?? 2;
+      document.getElementById('setUnemploymentRate').value = c.unemploymentRate ?? 0.5;
+      document.getElementById('setMedicalExtra').value = c.medicalExtra ?? 3;
+      document.getElementById('setHousingRate').value = c.housingRate ?? 12;
+      document.getElementById('setSpecialDeduction').value = c.specialDeduction ?? 1500;
+      document.getElementById('setShowHousingPerk').checked = c.showHousingPerk !== false;
+      document.getElementById('setOvertimeAfterTax').checked = c.overtimeAfterTax !== false;
+
+      document.querySelectorAll('[data-hrate]').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.hrate) === Number(c.housingRate ?? 12));
+      });
+
+      const previewBox = document.getElementById('taxPreviewBox');
+      if (!isTaxCalc) {
+        previewBox.innerHTML = `💡 <strong>当前为直接税后模式</strong>：系统直接按 <strong>¥${m.sMid.toLocaleString()}/月</strong>（每个工作日 <strong>¥${m.dayPay.toFixed(2)}</strong>）计入实时到手薪酬，不再重复扣除五险一金和个税。`;
+      } else {
+        const ti = m.taxInfo;
+        const methodText = c.taxCalcMethod === 'monthly_cum' ? `${new Date().getMonth() + 1}月累计预扣法` : '全年均摊税后';
+        previewBox.innerHTML =
+          `🧾 <strong>模拟月度工资条（${methodText} · 边际税率 ${(ti.marginalRate * 100).toFixed(0)}%）</strong>：<br/>` +
+          `税前月薪 <strong>¥${ti.grossMonthly.toFixed(0)}</strong> − 个人五险 <strong>¥${ti.socialPersonal.toFixed(1)}</strong>（基数 ¥${ti.socialBase.toFixed(0)}） − 个人公积金 <strong>¥${ti.housingPersonal.toFixed(1)}</strong>（基数 ¥${ti.housingBase.toFixed(0)} × ${c.housingRate ?? 12}%） − 预估月个税 <strong>¥${ti.monthlyTax.toFixed(1)}</strong> = ` +
+          `<strong style="color:var(--primary);font-size:13px;">预估月实发到手 ¥${ti.netMonthly.toFixed(2)}</strong>` +
+          `（折合每个工作日税后 <strong>¥${m.dayPay.toFixed(2)}</strong>；另含公司+个人双边公积金 <strong>+¥${ti.housingDouble.toFixed(0)}/月</strong>）`;
+      }
 
       renderFixedItems();
     }
@@ -2792,11 +3030,57 @@
       ['setOvertimeRateType', 'overtimeRateType', false],
       ['setOvertimeMultiplier', 'overtimeMultiplier', true],
       ['setOvertimeHourly', 'overtimeHourly', true],
-      ['setOvertimeMaxHours', 'overtimeMaxHours', true]
+      ['setOvertimeMaxHours', 'overtimeMaxHours', true],
+      ['setTaxMode', 'taxMode', false],
+      ['setTaxCalcMethod', 'taxCalcMethod', false],
+      ['setSocialBase', 'socialBase', true],
+      ['setHousingBase', 'housingBase', true],
+      ['setPensionRate', 'pensionRate', true],
+      ['setMedicalRate', 'medicalRate', true],
+      ['setUnemploymentRate', 'unemploymentRate', true],
+      ['setMedicalExtra', 'medicalExtra', true],
+      ['setHousingRate', 'housingRate', true],
+      ['setSpecialDeduction', 'specialDeduction', true]
     ];
     settingBindings.forEach(([id, key, isNum]) => {
       document.getElementById(id).addEventListener('change', async (e) => {
         store.config[key] = isNum ? Number(e.target.value) : e.target.value;
+        await persist();
+        syncSettingsUI();
+      });
+    });
+
+    [
+      ['setCustomSocialBase', 'customSocialBase'],
+      ['setCustomHousingBase', 'customHousingBase'],
+      ['setShowHousingPerk', 'showHousingPerk'],
+      ['setOvertimeAfterTax', 'overtimeAfterTax']
+    ].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('change', async (e) => {
+        store.config[key] = e.target.checked;
+        if (key === 'customSocialBase' && e.target.checked && !store.config.socialBase) {
+          store.config.socialBase = Math.round(getScheduleMetrics(store.config).sMid);
+        }
+        if (key === 'customHousingBase' && e.target.checked && !store.config.housingBase) {
+          store.config.housingBase = Math.round(getScheduleMetrics(store.config).taxInfo.socialBase);
+        }
+        await persist();
+        syncSettingsUI();
+      });
+    });
+
+    document.querySelectorAll('[data-hrate]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        store.config.housingRate = Number(btn.dataset.hrate);
+        await persist();
+        syncSettingsUI();
+      });
+    });
+
+    document.querySelectorAll('[data-sded]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const v = Number(btn.dataset.sded);
+        store.config.specialDeduction = v === 0 ? 0 : (Number(store.config.specialDeduction) || 0) + v;
         await persist();
         syncSettingsUI();
       });
@@ -3115,7 +3399,11 @@
               { id: 'fix_sub', name: '长期自动续费会员', category: '长期订阅', amount: 68, enabled: true }
             ],
             countMode: 'schedule', displayMode: 'net', themeStyle: qTheme, privacy: false, demoMode: true,
-            overtimePaid: true, overtimeRateType: 'multiplier', overtimeMultiplier: 1.5, overtimeHourly: 120, overtimeMaxHours: 3
+            overtimePaid: true, overtimeRateType: 'multiplier', overtimeMultiplier: 1.5, overtimeHourly: 120, overtimeMaxHours: 3,
+            taxMode: 'gross_to_net', taxCalcMethod: 'annual_avg', customSocialBase: false, socialBase: 20000,
+            pensionRate: 8, medicalRate: 2, medicalExtra: 3, unemploymentRate: 0.5,
+            customHousingBase: false, housingBase: 20000, housingRate: 12, specialDeduction: 1500,
+            showHousingPerk: true, overtimeAfterTax: true
           },
           session: { date: today, started: true, checkinTs: Date.now() - 4 * 3600 * 1000, overtimeActive: false, overtimeStartTs: null, overtimeAccumSec: 0 },
           transactions: [

@@ -30,7 +30,21 @@ const DEFAULT_STORE = {
     overtimeRateType: 'multiplier', // 'multiplier' | 'hourly'
     overtimeMultiplier: 1.5,
     overtimeHourly: 100,
-    overtimeMaxHours: 3
+    overtimeMaxHours: 3,
+    taxMode: 'gross_to_net', // 'direct'（直接填税后） | 'gross_to_net'（按税前自动算税后）
+    taxCalcMethod: 'annual_avg', // 'annual_avg'（全年均摊） | 'monthly_cum'（当月累计预扣）
+    customSocialBase: false,
+    socialBase: 17500,
+    pensionRate: 8,
+    medicalRate: 2,
+    medicalExtra: 3,
+    unemploymentRate: 0.5,
+    customHousingBase: false,
+    housingBase: 17500,
+    housingRate: 12,
+    specialDeduction: 1500,
+    showHousingPerk: true,
+    overtimeAfterTax: true
   },
   session: {
     date: '',

@@ -360,6 +360,60 @@
       return Math.max(0, (toSec - fromSec) - overlap);
     }
 
+    function calcAnnualChinaTax(annualTaxable) {
+      const t = Math.max(0, Number(annualTaxable) || 0);
+      if (t <= 36000) return { tax: t * 0.03, rate: 0.03 };
+      if (t <= 144000) return { tax: t * 0.10 - 2520, rate: 0.10 };
+      if (t <= 300000) return { tax: t * 0.20 - 16920, rate: 0.20 };
+      if (t <= 420000) return { tax: t * 0.25 - 31920, rate: 0.25 };
+      if (t <= 660000) return { tax: t * 0.30 - 52920, rate: 0.30 };
+      if (t <= 960000) return { tax: t * 0.35 - 85920, rate: 0.35 };
+      return { tax: t * 0.45 - 181920, rate: 0.45 };
+    }
+
+    function calcTaxMetrics(c, grossMonthly) {
+      const isTaxCalc = c.taxMode === 'gross_to_net';
+      if (!isTaxCalc) {
+        return {
+          isTaxCalc: false,
+          grossMonthly,
+          netMonthly: grossMonthly,
+          socialPersonal: 0,
+          housingPersonal: 0,
+          monthlyTax: 0,
+          marginalRate: 0
+        };
+      }
+      const socialBase = c.customSocialBase ? Math.max(0, Number(c.socialBase) || 0) : grossMonthly;
+      const housingBase = c.customHousingBase ? Math.max(0, Number(c.housingBase) || 0) : socialBase;
+      const pensionRate = Math.max(0, Number(c.pensionRate ?? 8)) / 100;
+      const medicalRate = Math.max(0, Number(c.medicalRate ?? 2)) / 100;
+      const medicalExtra = Math.max(0, Number(c.medicalExtra ?? 3));
+      const unempRate = Math.max(0, Number(c.unemploymentRate ?? 0.5)) / 100;
+      const housingRate = Math.max(0, Number(c.housingRate ?? 12)) / 100;
+      const specialDed = Math.max(0, Number(c.specialDeduction ?? 0));
+
+      const socialPersonal = socialBase * (pensionRate + medicalRate + unempRate) + (socialBase > 0 ? medicalExtra : 0);
+      const housingPersonal = housingBase * housingRate;
+      const monthlyTaxable = Math.max(0, grossMonthly - socialPersonal - housingPersonal - 5000 - specialDed);
+
+      let monthlyTax = 0;
+      let marginalRate = 0;
+      if (c.taxCalcMethod === 'monthly_cum') {
+        const curMonth = new Date().getMonth() + 1;
+        const nowRes = calcAnnualChinaTax(monthlyTaxable * curMonth);
+        const prevRes = calcAnnualChinaTax(monthlyTaxable * (curMonth - 1));
+        monthlyTax = Math.max(0, nowRes.tax - prevRes.tax);
+        marginalRate = nowRes.rate;
+      } else {
+        const annRes = calcAnnualChinaTax(monthlyTaxable * 12);
+        monthlyTax = annRes.tax / 12;
+        marginalRate = annRes.rate;
+      }
+      const netMonthly = Math.max(0, grossMonthly - socialPersonal - housingPersonal - monthlyTax);
+      return { isTaxCalc: true, grossMonthly, netMonthly, socialPersonal, housingPersonal, monthlyTax, marginalRate };
+    }
+
     function computeToday() {
       if (!store) return;
       const c = store.config;
@@ -377,7 +431,9 @@
 
       const sMid = ((Number(c.salaryMin) || 0) + (Number(c.salaryMax) || Number(c.salaryMin) || 0)) / 2;
       const days = Math.max(1, Number(c.workDays) || 21.75);
-      const secRate = (sMid / days) / totalWorkSec;
+      const taxInfo = calcTaxMetrics(c, sMid);
+      const secRate = (taxInfo.netMonthly / days) / totalWorkSec;
+      const grossSecRate = (sMid / days) / totalWorkSec;
 
       const fixedMonthly = (c.fixedItems || []).filter(i => i.enabled !== false).reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
       const fixedDaily = fixedMonthly / days;
@@ -417,7 +473,7 @@
         else { status = 'working'; workedSec = calcEffectiveSeconds(startSec, nowSec, lStart, lEnd); }
       }
 
-      // 加班时长与加班薪资（含无偿/有偿与每日上限判断）
+      // 加班时长与加班薪资（含无偿/有偿、每日上限与税后折算）
       const isSameDay = s.date === today;
       const isOtActive = isSameDay && !!s.overtimeActive && !!s.overtimeStartTs;
       const otSec = (isSameDay ? (Number(s.overtimeAccumSec) || 0) : 0)
@@ -425,11 +481,12 @@
       const maxOtHours = Math.max(0, Number(c.overtimeMaxHours) || 0);
       const billableOtSec = maxOtHours > 0 ? Math.min(otSec, maxOtHours * 3600) : otSec;
       const otCapReached = maxOtHours > 0 && otSec >= maxOtHours * 3600;
-      const normalHourly = secRate * 3600;
-      const otHourly = c.overtimePaid
+      const normalHourly = (taxInfo.isTaxCalc ? grossSecRate : secRate) * 3600;
+      const otHourlyGross = c.overtimePaid
         ? (c.overtimeRateType === 'fixed' ? (Number(c.overtimeHourly) || 0) : normalHourly * (Number(c.overtimeMultiplier) || 1.5))
         : 0;
-      const overtimeEarned = c.overtimePaid ? (billableOtSec / 3600) * otHourly : 0;
+      const otTaxFactor = (taxInfo.isTaxCalc && c.overtimeAfterTax !== false) ? (1 - taxInfo.marginalRate) : 1;
+      const overtimeEarned = c.overtimePaid ? (billableOtSec / 3600) * otHourlyGross * otTaxFactor : 0;
 
       const baseEarned = workedSec * secRate;
       const totalIncome = baseEarned + overtimeEarned + todayExtraInc;
@@ -443,11 +500,12 @@
 
       el.dot.className = 'dot' + (isOtActive ? ' warn' : (status === 'lunch' ? ' warn' : (status === 'idle' ? ' idle' : '')));
       const prefix = style === 'festive' ? '🏮 ' : (style === 'scifi' ? '◈ ' : (style === 'pet' ? '🐾 ' : '◯ '));
+      const taxLabel = taxInfo.isTaxCalc ? '税后' : '';
       el.statusLabel.textContent = prefix + (isOtActive
-        ? (c.overtimePaid ? (otCapReached ? '加班已封顶' : '有偿加班中') : '无偿加班中')
+        ? (c.overtimePaid ? (otCapReached ? '加班已封顶' : `有偿加班(${taxLabel || '实时'})`) : '无偿加班中')
         : (c.displayMode === 'net'
-          ? (c.demoMode ? '今日净赚(模拟)' : '今日净赚')
-          : (c.demoMode ? '今日总收入(模拟)' : '今日总收入')));
+          ? (c.demoMode ? `今日${taxLabel}净赚(模拟)` : `今日${taxLabel}净赚`)
+          : (c.demoMode ? `今日${taxLabel}实收(模拟)` : `今日${taxLabel}实收`)));
 
       if (!isStarted && !isOtActive && otSec <= 0) {
         el.subTag.textContent = '点 ↗ 打卡上班';
