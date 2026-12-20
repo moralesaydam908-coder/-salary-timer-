@@ -1425,7 +1425,14 @@
           </div>
           <p id="todayClock">正在核对系统时间...</p>
         </div>
-        <div class="head-actions">
+        <div class="head-actions" style="align-items:center;flex-wrap:wrap;">
+          <select id="todayStatusSelect" style="width:auto;padding:6px 10px;font-size:12px;border-radius:999px;font-weight:600;" title="切换今日出勤/休假/调休状态">
+            <option value="auto">🗓️ 今日按排班</option>
+            <option value="work">💼 正常/调休上班</option>
+            <option value="paid_leave">🌴 带薪年假（照常计薪）</option>
+            <option value="unpaid_leave">🚫 无薪事假（本职 ¥0）</option>
+            <option value="rest">🛌 今日休息（本职 ¥0）</option>
+          </select>
           <div class="switch-pills">
             <button class="switch-pill active" data-display="net">扣花销净赚</button>
             <button class="switch-pill" data-display="gross">今日总收入</button>
@@ -1887,6 +1894,27 @@
       </div>
 
       <div class="card">
+        <h3 style="font-size:14px;margin-bottom:10px;">🗓️ 补录 / 修改某天出勤状态（双休 / 单休 / 调休 / 带薪年假 / 无薪事假）</h3>
+        <div class="form-grid" style="grid-template-columns:1fr 1.5fr auto;gap:8px;align-items:end;">
+          <div class="field">
+            <label>选择日期</label>
+            <input type="date" id="histStatusDate" />
+          </div>
+          <div class="field">
+            <label>该日出勤状态（决定当天是否计本职工资）</label>
+            <select id="histStatusVal">
+              <option value="rest">🛌 休息日（不上班，本职 ¥0）</option>
+              <option value="unpaid_leave">🚫 无薪事假（扣薪，本职 ¥0）</option>
+              <option value="paid_leave">🌴 带薪年假（不上班但照常计薪）</option>
+              <option value="work">💼 正常上班 / 调休补班（照常计薪）</option>
+              <option value="auto">↺ 恢复按每周默认排班</option>
+            </select>
+          </div>
+          <button class="btn-primary" id="histStatusSaveBtn" style="padding:9px 16px;">保存该日状态</button>
+        </div>
+      </div>
+
+      <div class="card">
         <h3 style="font-size:14px;margin-bottom:10px;">📌 补记某天真实花销 / 临时会员 / 额外营收</h3>
         <div class="form-grid" style="grid-template-columns:1fr 0.9fr 1.1fr 0.8fr 1fr auto;gap:8px;align-items:end;">
           <div class="field">
@@ -1923,15 +1951,30 @@
     <section class="tab-page" id="tab-analytics">
       <div class="page-head">
         <div>
-          <h2>花销与营收动态分析</h2>
-          <p>自动合并统计临时会员与长期订阅，一眼看清真实花销结构</p>
+          <h2>区间盈利与花销动态分析</h2>
+          <p>按起止日期逐日精准核算（仅上班日与带薪年假计本职薪资，休息日与无薪事假为 ¥0）</p>
         </div>
         <div class="head-actions">
           <div class="switch-pills" id="rangeFilter">
-            <button class="switch-pill active" data-days="7">近 7 天</button>
-            <button class="switch-pill" data-days="30">近 30 天</button>
-            <button class="switch-pill" data-days="365">全部</button>
+            <button class="switch-pill active" data-preset="mtd">本月截至目前</button>
+            <button class="switch-pill" data-preset="7">近 7 天</button>
+            <button class="switch-pill" data-preset="30">近 30 天</button>
+            <button class="switch-pill" data-preset="custom">自定义区间</button>
           </div>
+        </div>
+      </div>
+
+      <!-- 自定义几号到几号区间盈利选择器 -->
+      <div class="card" style="padding:14px 18px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;">
+            <span>📅 统计区间：</span>
+            <input type="date" id="rangeStart" style="width:146px;padding:6px 10px;" />
+            <span>至</span>
+            <input type="date" id="rangeEnd" style="width:146px;padding:6px 10px;" />
+            <button class="btn-primary" id="applyRangeBtn" style="padding:7px 14px;font-size:12px;">查询区间盈利</button>
+          </div>
+          <span id="rangeAttendanceTag" style="font-size:12px;color:var(--muted);">正在核算区间出勤天数...</span>
         </div>
       </div>
 
@@ -1939,11 +1982,11 @@
 
       <div class="kpi-grid" style="margin-top:0;">
         <div class="kpi">
-          <div class="kpi-label">周期总收入（含额外）</div>
+          <div class="kpi-label">区间总收入（本职+额外）</div>
           <div class="kpi-val pos" id="anaTotalInc">¥0</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">周期真实花销</div>
+          <div class="kpi-label">区间总支出（固定+真实）</div>
           <div class="kpi-val neg" id="anaRealExp">¥0</div>
         </div>
         <div class="kpi">
@@ -1951,7 +1994,7 @@
           <div class="kpi-val neg" id="anaSubTotal">¥0</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">周期真实净结余</div>
+          <div class="kpi-label">区间截至目前净盈利</div>
           <div class="kpi-val" id="anaNet">¥0</div>
         </div>
       </div>
@@ -2025,6 +2068,24 @@
               <option value="schedule">按设定班次（9:00 起算，打开即补齐）</option>
               <option value="checkin">按实际点击打卡时刻起算</option>
             </select>
+          </div>
+          <div class="field full">
+            <label style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+              <span>每周默认工作日（未勾选的天数自动视为休息日，本职 ¥0；临时调休或请假可按天覆盖）</span>
+              <span style="display:inline-flex;gap:6px;">
+                <button class="chip" type="button" id="presetDoubleRest">双休（一~五）</button>
+                <button class="chip" type="button" id="presetSingleRest">单休（一~六）</button>
+              </span>
+            </label>
+            <div id="weekdayPicker" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+              <button class="chip" type="button" data-wd="1">周一</button>
+              <button class="chip" type="button" data-wd="2">周二</button>
+              <button class="chip" type="button" data-wd="3">周三</button>
+              <button class="chip" type="button" data-wd="4">周四</button>
+              <button class="chip" type="button" data-wd="5">周五</button>
+              <button class="chip" type="button" data-wd="6">周六</button>
+              <button class="chip" type="button" data-wd="0">周日</button>
+            </div>
           </div>
         </div>
       </div>
@@ -2201,9 +2262,10 @@
     let selectedCat = EXPENSE_CATS[0];
     let analyticsDays = 7;
 
-    function todayStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const pad2 = n => String(n).padStart(2, '0');
+
+    function todayStr(d = new Date()) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
     }
 
     function dateOffsetStr(daysAgo) {
@@ -2297,6 +2359,45 @@
       };
     }
 
+    const DAY_STATUS_META = {
+      work: { label: '💼 上班日', paid: true },
+      paid_leave: { label: '🌴 带薪年假', paid: true },
+      unpaid_leave: { label: '🚫 无薪事假', paid: false },
+      rest: { label: '🛌 休息日', paid: false }
+    };
+    const WEEKDAY_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+    function monthStartStr(d = new Date()) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-01`;
+    }
+    function parseLocalDate(dateStr) {
+      const [y, m, d] = String(dateStr || '').split('-').map(Number);
+      if (!y || !m || !d) return new Date();
+      return new Date(y, m - 1, d);
+    }
+    function getWeekdayLabel(dateStr) {
+      return WEEKDAY_NAMES[parseLocalDate(dateStr).getDay()] || '';
+    }
+    function getDayStatus(dateStr, c, dayStatusMap) {
+      const ov = dayStatusMap && dayStatusMap[dateStr];
+      if (ov && DAY_STATUS_META[ov]) return ov;
+      const wds = Array.isArray(c && c.workWeekdays) ? c.workWeekdays : [1, 2, 3, 4, 5];
+      const wd = parseLocalDate(dateStr).getDay();
+      return wds.includes(wd) ? 'work' : 'rest';
+    }
+    function enumerateDates(startStr, endStr) {
+      const res = [];
+      const cur = parseLocalDate(startStr);
+      const end = parseLocalDate(endStr);
+      let guard = 0;
+      while (cur <= end && guard < 3660) {
+        res.push(todayStr(cur));
+        cur.setDate(cur.getDate() + 1);
+        guard++;
+      }
+      return res;
+    }
+
     function getScheduleMetrics(c) {
       const start = timeToSec(c.workStart);
       const lStart = timeToSec(c.lunchStart);
@@ -2313,7 +2414,7 @@
       const enabledFixed = (c.fixedItems || []).filter(i => i.enabled !== false);
       const fixedMonthly = enabledFixed.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
       const fixedSubMonthly = enabledFixed.filter(i => i.category === '长期订阅').reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
-      const fixedDaily = fixedMonthly / days;
+      const fixedDaily = fixedMonthly / 30;
       return {
         start, lStart, lEnd, end, totalSec, sMid, days,
         grossDayPay, dayPay, secRate, grossSecRate, taxInfo,
@@ -2452,12 +2553,25 @@
         }
       });
 
+      const todayType = getDayStatus(today, c, store.dayStatus);
+      const todaySel = document.getElementById('todayStatusSelect');
+      if (todaySel) {
+        const rawOverride = (store.dayStatus && store.dayStatus[today]) || 'auto';
+        if (todaySel.value !== rawOverride) todaySel.value = rawOverride;
+      }
+
       const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
       const isStarted = (s.date === today && s.started) || c.demoMode;
       let workedSec = 0;
       let status = 'idle';
 
-      if (isStarted) {
+      if (todayType === 'rest' || todayType === 'unpaid_leave') {
+        status = 'idle';
+        workedSec = 0;
+      } else if (todayType === 'paid_leave') {
+        status = 'done';
+        workedSec = m.totalSec;
+      } else if (isStarted) {
         let startSec = m.start;
         if (c.countMode === 'checkin' && s.checkinTs && !c.demoMode) {
           const d = new Date(s.checkinTs);
@@ -2495,6 +2609,12 @@
           const capHint = maxOtHours > 0 ? ` / 上限 ${maxOtHours}h` : '';
           offworkEl.textContent = `🔥 有偿加班中 ${formatHMS(otSec)}${capHint} · 已赚 +¥${overtimeEarned.toFixed(2)}`;
         }
+      } else if (todayType === 'rest') {
+        offworkEl.textContent = `🛌 今日休息日（${getWeekdayLabel(today)}）· 不上班不计本职工资，如需加班可点下方`;
+      } else if (todayType === 'unpaid_leave') {
+        offworkEl.textContent = `🚫 今日无薪事假 · 本职收入 ¥0.00，固定支出照常摊销`;
+      } else if (todayType === 'paid_leave') {
+        offworkEl.textContent = `🌴 今日带薪年假 · 不扣工资，已计入当日税后本职 ¥${m.dayPay.toFixed(2)}`;
       } else if (nowSec < m.start) {
         offworkEl.textContent = `⏳ 距离上班还有 ${formatHMS(m.start - nowSec)}（下班时间 ${c.workEnd}）`;
       } else if (nowSec >= m.lStart && nowSec < m.lEnd) {
@@ -2511,9 +2631,9 @@
       otBtn.classList.toggle('active', isOtActive);
       otBtn.textContent = isOtActive ? '🛑 结束加班' : '🔥 开始加班';
 
-      const baseEarned = workedSec * m.secRate;
-      const grossBaseEarned = workedSec * m.grossSecRate;
-      const workProgress = Math.min(1, workedSec / m.totalSec);
+      const baseEarned = todayType === 'paid_leave' ? m.dayPay : ((todayType === 'rest' || todayType === 'unpaid_leave') ? 0 : workedSec * m.secRate);
+      const grossBaseEarned = todayType === 'paid_leave' ? m.grossDayPay : ((todayType === 'rest' || todayType === 'unpaid_leave') ? 0 : workedSec * m.grossSecRate);
+      const workProgress = todayType === 'paid_leave' ? 1 : ((todayType === 'rest' || todayType === 'unpaid_leave') ? 0 : Math.min(1, workedSec / m.totalSec));
       const earnedSocialHousing = (m.taxInfo.socialHousingPersonal / m.days) * workProgress;
       const earnedTax = (m.taxInfo.monthlyTax / m.days) * workProgress;
       const earnedHousingDouble = (m.taxInfo.housingDouble / m.days) * workProgress;
@@ -2529,11 +2649,11 @@
       bigEl.classList.toggle('neg', bigVal < 0);
 
       const otPartText = overtimeEarned > 0 ? ` + 加班 ¥${overtimeEarned.toFixed(2)}` : '';
-      const taxDetailText = m.taxInfo.isTaxCalc
+      const taxDetailText = (m.taxInfo.isTaxCalc && workProgress > 0)
         ? `今日税前 ¥${grossBaseEarned.toFixed(2)} − 五险一金 ¥${earnedSocialHousing.toFixed(2)} − 个税 ¥${earnedTax.toFixed(2)} = 税后本职 ¥${baseEarned.toFixed(2)}${c.showHousingPerk !== false ? `（另含双边公积金 +¥${earnedHousingDouble.toFixed(1)}）` : ''} · `
-        : '';
+        : (todayType === 'rest' ? '今日休息不计本职工资 · ' : (todayType === 'unpaid_leave' ? '今日无薪事假不计本职工资 · ' : ''));
       document.getElementById('bigSub').textContent = c.displayMode === 'net'
-        ? `${taxDetailText}税后总收入 ¥${totalIncome.toFixed(2)}（本职 ¥${baseEarned.toFixed(2)}${otPartText} + 额外 ¥${todayExtraInc.toFixed(2)}） − 总支出 ¥${totalCost.toFixed(2)}（固定 ¥${m.fixedDaily.toFixed(1)} + 真实 ¥${todayExp.toFixed(1)}）`
+        ? `${taxDetailText}税后总收入 ¥${totalIncome.toFixed(2)}（本职 ¥${baseEarned.toFixed(2)}${otPartText} + 额外 ¥${todayExtraInc.toFixed(2)}） − 总支出 ¥${totalCost.toFixed(2)}（自然日固定 ¥${m.fixedDaily.toFixed(1)} + 真实 ¥${todayExp.toFixed(1)}）`
         : `${taxDetailText}本职已赚 ¥${baseEarned.toFixed(2)}${otPartText} + 今日额外营收 ¥${todayExtraInc.toFixed(2)}`;
 
       const kpiBaseLabelEl = document.getElementById('kpiBaseLabel');
@@ -2548,18 +2668,40 @@
       kpiNet.className = 'kpi-val ' + (net >= 0 ? 'pos' : 'neg');
 
       const pill = document.getElementById('statusPill');
+      const startBtnEl = document.getElementById('startBtn');
       if (isOtActive) {
         pill.className = 'pill warn';
         pill.textContent = c.overtimePaid ? (otCapReached ? '🔥 加班已达上限' : '🔥 有偿加班计薪中') : '🔥 无偿加班计时中';
-        document.getElementById('startBtn').textContent = isStarted ? '⏸ 暂停计时' : '▶ 早上打卡 · 开始计时';
-        document.getElementById('resetBtn').style.display = isStarted ? 'inline-block' : 'none';
+        startBtnEl.disabled = (todayType === 'rest' || todayType === 'unpaid_leave');
+        startBtnEl.textContent = (todayType === 'rest' || todayType === 'unpaid_leave') ? '今日无本职薪资' : (isStarted ? '⏸ 暂停计时' : '▶ 早上打卡 · 开始计时');
+        document.getElementById('resetBtn').style.display = (isStarted && todayType === 'work') ? 'inline-block' : 'none';
+      } else if (todayType === 'rest') {
+        pill.className = 'pill idle';
+        pill.textContent = '🛌 今日休息日（本职 ¥0）';
+        startBtnEl.disabled = true;
+        startBtnEl.textContent = '🛌 今日休息（不计本职）';
+        document.getElementById('resetBtn').style.display = 'none';
+      } else if (todayType === 'unpaid_leave') {
+        pill.className = 'pill warn';
+        pill.textContent = '🚫 无薪事假（本职 ¥0）';
+        startBtnEl.disabled = true;
+        startBtnEl.textContent = '🚫 无薪事假（不计本职）';
+        document.getElementById('resetBtn').style.display = 'none';
+      } else if (todayType === 'paid_leave') {
+        pill.className = 'pill';
+        pill.textContent = '🌴 带薪年假（照常计薪）';
+        startBtnEl.disabled = true;
+        startBtnEl.textContent = '🌴 带薪年假已锁薪';
+        document.getElementById('resetBtn').style.display = 'none';
       } else if (!isStarted) {
         pill.className = 'pill idle';
         pill.textContent = '等待早上打卡';
-        document.getElementById('startBtn').textContent = '▶ 早上打卡 · 开始计时';
+        startBtnEl.disabled = false;
+        startBtnEl.textContent = '▶ 早上打卡 · 开始计时';
         document.getElementById('resetBtn').style.display = 'none';
       } else {
-        document.getElementById('startBtn').textContent = '⏸ 暂停计时';
+        startBtnEl.disabled = false;
+        startBtnEl.textContent = '⏸ 暂停计时';
         document.getElementById('resetBtn').style.display = 'inline-block';
         if (status === 'working') { pill.className = 'pill'; pill.textContent = c.themeStyle === 'festive' ? '🏮 日进斗金中' : (c.themeStyle === 'scifi' ? '◈ 曲速充能中' : (c.themeStyle === 'pet' ? '🐾 努力赚罐头中' : '🌿 清新专注中')); }
         else if (status === 'lunch') { pill.className = 'pill warn'; pill.textContent = '☕ 午休暂停计费'; }
@@ -2572,8 +2714,8 @@
       beFill.style.width = `${beRatio.toFixed(1)}%`;
       beFill.classList.toggle('warn', net < 0);
       document.getElementById('breakevenLabel').textContent = net >= 0
-        ? `🎉 今日已回本！覆盖固定分摊(¥${m.fixedDaily.toFixed(1)})和真实花销(¥${todayExp.toFixed(1)})`
-        : `🏠 回本进度：还差 ¥${Math.abs(net).toFixed(2)} 覆盖今日固定分摊与真实花销`;
+        ? `🎉 今日已回本！覆盖自然日固定分摊(¥${m.fixedDaily.toFixed(1)})和真实花销(¥${todayExp.toFixed(1)})`
+        : `🏠 回本进度：还差 ¥${Math.abs(net).toFixed(2)} 覆盖今日自然日固定分摊与真实花销`;
       document.getElementById('breakevenRight').textContent = `${beRatio.toFixed(1)}%`;
     }
 
@@ -2584,29 +2726,49 @@
         if (!byDate[t.date]) byDate[t.date] = [];
         byDate[t.date].push(t);
       });
+      Object.keys(store.dayStatus || {}).forEach(d => {
+        if (!byDate[d]) byDate[d] = [];
+      });
+      const today = todayStr();
+      if (!byDate[today]) byDate[today] = [];
+
       const dates = Object.keys(byDate).sort().reverse();
       const wrap = document.getElementById('historyDaysList');
       if (!dates.length) {
-        wrap.innerHTML = '<div class="card empty-tip">还没有历史流水记录。可以去“薪资与固定支出”点「填入 7 天体验数据」先看效果。</div>';
+        wrap.innerHTML = '<div class="card empty-tip">还没有历史记录。</div>';
         return;
       }
 
       wrap.innerHTML = dates.map(date => {
         const items = byDate[date];
+        const statusKey = getDayStatus(date, store.config, store.dayStatus);
+        const rawOverride = (store.dayStatus && store.dayStatus[date]) || 'auto';
+        const meta = DAY_STATUS_META[statusKey];
+        const dayBase = meta.paid ? m.dayPay : 0;
         const exp = items.filter(i => i.type === 'expense').reduce((s, i) => s + Number(i.amount), 0);
         const inc = items.filter(i => i.type === 'income').reduce((s, i) => s + Number(i.amount), 0);
-        const net = m.dayPay + inc - m.fixedDaily - exp;
+        const net = dayBase + inc - m.fixedDaily - exp;
         return `
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-              <strong>📅 ${date}</strong>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong>📅 ${date}（${getWeekdayLabel(date)}）</strong>
+                <span class="badge" style="${meta.paid ? '' : 'background:var(--warn-soft);color:var(--warn);'}">${meta.label}</span>
+                <select data-hstatus="${date}" style="width:auto;padding:4px 8px;font-size:11px;border-radius:8px;">
+                  <option value="auto" ${rawOverride === 'auto' ? 'selected' : ''}>默认排班</option>
+                  <option value="work" ${rawOverride === 'work' ? 'selected' : ''}>💼 上班/调休</option>
+                  <option value="paid_leave" ${rawOverride === 'paid_leave' ? 'selected' : ''}>🌴 带薪年假</option>
+                  <option value="unpaid_leave" ${rawOverride === 'unpaid_leave' ? 'selected' : ''}>🚫 无薪事假</option>
+                  <option value="rest" ${rawOverride === 'rest' ? 'selected' : ''}>🛌 休息日</option>
+                </select>
+              </div>
               <span style="font-size:12px;color:var(--muted);">
-                本职 ¥${m.dayPay.toFixed(0)} · 额外 +¥${inc.toFixed(0)} · 固定 -¥${m.fixedDaily.toFixed(0)} · 真实花销 -¥${exp.toFixed(0)} ·
-                <strong style="color:${net >= 0 ? 'var(--primary)' : 'var(--danger)'}">净结余 ${net >= 0 ? '+' : '-'}¥${Math.abs(net).toFixed(0)}</strong>
+                本职 ¥${dayBase.toFixed(0)} · 额外 +¥${inc.toFixed(0)} · 自然日固定 -¥${m.fixedDaily.toFixed(0)} · 真实花销 -¥${exp.toFixed(0)} ·
+                <strong style="color:${net >= 0 ? 'var(--primary)' : 'var(--danger)'}">净盈利 ${net >= 0 ? '+' : '-'}¥${Math.abs(net).toFixed(0)}</strong>
               </span>
             </div>
             <div class="tx-list" style="margin-top:0;">
-              ${items.map(t => `
+              ${items.length ? items.map(t => `
                 <div class="tx-item">
                   <div class="tx-left">
                     <span class="tx-cat">${t.category}</span>
@@ -2619,11 +2781,23 @@
                     <button class="tx-del" data-hid="${t.id}">✕</button>
                   </div>
                 </div>
-              `).join('')}
+              `).join('') : '<div style="font-size:12px;color:var(--muted);padding:4px 2px;">当日无额外记账流水</div>'}
             </div>
           </div>
         `;
       }).join('');
+
+      wrap.querySelectorAll('[data-hstatus]').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          const d = sel.dataset.hstatus;
+          if (!store.dayStatus) store.dayStatus = {};
+          if (sel.value === 'auto') delete store.dayStatus[d];
+          else store.dayStatus[d] = sel.value;
+          await persist();
+          renderHistory();
+          renderTodayTick();
+        });
+      });
 
       wrap.querySelectorAll('.tx-del').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -2637,25 +2811,48 @@
 
     function renderAnalytics() {
       const m = getScheduleMetrics(store.config);
-      const cutoff = dateOffsetStr(analyticsDays - 1);
-      const txs = (store.transactions || []).filter(t => t.date >= cutoff);
+      const today = todayStr();
+      const startEl = document.getElementById('rangeStart');
+      const endEl = document.getElementById('rangeEnd');
+      let startStr = startEl.value || monthStartStr();
+      let endStr = endEl.value || today;
+      if (startStr > endStr) {
+        const tmp = startStr; startStr = endStr; endStr = tmp;
+        startEl.value = startStr; endEl.value = endStr;
+      }
 
-      const daysSet = new Set(txs.map(t => t.date));
-      const activeDays = Math.max(1, daysSet.size);
+      const allDates = enumerateDates(startStr, endStr);
+      const totalDays = Math.max(1, allDates.length);
+      const txs = (store.transactions || []).filter(t => t.date >= startStr && t.date <= endStr);
+
+      let workCount = 0, paidLeaveCount = 0, restCount = 0, unpaidLeaveCount = 0;
+      let estBaseInc = 0;
+      allDates.forEach(d => {
+        const st = getDayStatus(d, store.config, store.dayStatus);
+        if (st === 'work') { workCount++; estBaseInc += m.dayPay; }
+        else if (st === 'paid_leave') { paidLeaveCount++; estBaseInc += m.dayPay; }
+        else if (st === 'unpaid_leave') { unpaidLeaveCount++; }
+        else { restCount++; }
+      });
 
       const realExp = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
       const extraInc = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
       const tempSubExp = txs.filter(t => t.type === 'expense' && t.category === '🎫 会员/订阅').reduce((s, t) => s + Number(t.amount), 0);
-      const fixedSubPart = (m.fixedSubMonthly / m.days) * activeDays;
+      const fixedSubPart = (m.fixedSubMonthly / 30) * totalDays;
       const totalSub = tempSubExp + fixedSubPart;
 
-      const estBaseInc = m.dayPay * activeDays;
-      const estFixedCost = m.fixedDaily * activeDays;
+      const estFixedCost = m.fixedDaily * totalDays;
       const totalInc = estBaseInc + extraInc;
-      const net = totalInc - estFixedCost - realExp;
+      const totalCost = estFixedCost + realExp;
+      const net = totalInc - totalCost;
+
+      const attTag = document.getElementById('rangeAttendanceTag');
+      if (attTag) {
+        attTag.textContent = `共 ${totalDays} 天：上班 ${workCount} 天 · 带薪年假 ${paidLeaveCount} 天 · 休息 ${restCount} 天 · 无薪事假 ${unpaidLeaveCount} 天`;
+      }
 
       document.getElementById('anaTotalInc').textContent = `¥${totalInc.toFixed(0)}`;
-      document.getElementById('anaRealExp').textContent = `-¥${realExp.toFixed(0)}`;
+      document.getElementById('anaRealExp').textContent = `-¥${totalCost.toFixed(0)}`;
       document.getElementById('anaSubTotal').textContent = `-¥${totalSub.toFixed(0)}`;
       const anaNet = document.getElementById('anaNet');
       anaNet.textContent = `${net >= 0 ? '+' : '-'}¥${Math.abs(net).toFixed(0)}`;
@@ -2671,15 +2868,12 @@
       const expSorted = Object.entries(expMap).sort((a, b) => b[1] - a[1]);
       const incSorted = Object.entries(incMap).sort((a, b) => b[1] - a[1]);
 
-      if (!txs.length) {
-        document.getElementById('insightBox').textContent = '这个时间段还没有真实流水记录。可以去“薪资与固定支出”点「填入 7 天体验数据」立刻预览。';
-      } else {
-        const topCat = expSorted[0] ? `${expSorted[0][0]}（¥${expSorted[0][1].toFixed(0)}，占 ${(expSorted[0][1] / Math.max(1, realExp) * 100).toFixed(0)}%）` : '暂无花销';
-        document.getElementById('insightBox').innerHTML =
-          `📌 <strong>周期简报（统计了 ${activeDays} 天）</strong>：真实花销最大头是 <strong>${topCat}</strong>；` +
-          `各类会员/订阅合计花掉 <strong>¥${totalSub.toFixed(1)}</strong>（其中临时单次充会员 <strong>¥${tempSubExp.toFixed(0)}</strong>，长期订阅摊销 ¥${fixedSubPart.toFixed(1)}）；` +
-          `额外营收共 <strong>+¥${extraInc.toFixed(0)}</strong>，平均每天净存 <strong>¥${(net / activeDays).toFixed(1)}</strong>。`;
-      }
+      const topCat = expSorted[0] ? `${expSorted[0][0]}（¥${expSorted[0][1].toFixed(0)}，占 ${(expSorted[0][1] / Math.max(1, realExp) * 100).toFixed(0)}%）` : '暂无记账花销';
+      document.getElementById('insightBox').innerHTML =
+        `📌 <strong>${startStr} 至 ${endStr} 截至目前盈利核算（共 ${totalDays} 天）</strong>：<br/>` +
+        `实际计薪 <strong>${workCount + paidLeaveCount} 天</strong>（上班 ${workCount} 天 + 带薪年假 ${paidLeaveCount} 天，休息 ${restCount} 天与无薪事假 ${unpaidLeaveCount} 天计 ¥0），税后本职 <strong>¥${estBaseInc.toFixed(0)}</strong> + 额外营收 <strong>+¥${extraInc.toFixed(0)}</strong>；` +
+        `扣除自然日固定支出 <strong>¥${estFixedCost.toFixed(0)}</strong> 与真实花销 <strong>¥${realExp.toFixed(0)}</strong>（最大头：${topCat}），` +
+        `该区间真实净盈利 <strong style="color:${net >= 0 ? 'var(--primary)' : 'var(--danger)'}">${net >= 0 ? '+' : '-'}¥${Math.abs(net).toFixed(1)}</strong>（日均 ${net >= 0 ? '+' : '-'}¥${Math.abs(net / totalDays).toFixed(1)}）。`;
 
       const expBox = document.getElementById('expenseBreakdown');
       expBox.innerHTML = expSorted.length ? expSorted.map(([cat, val]) => {
@@ -2690,7 +2884,7 @@
             <div class="bar" style="height:7px;"><div class="bar-fill warn" style="width:${pct.toFixed(1)}%;"></div></div>
           </div>
         `;
-      }).join('') : '<div class="empty-tip">暂无真实花销</div>';
+      }).join('') : '<div class="empty-tip">该区间暂无真实花销</div>';
 
       const incBox = document.getElementById('incomeBreakdown');
       incBox.innerHTML = incSorted.length ? incSorted.map(([cat, val]) => {
@@ -2701,35 +2895,32 @@
             <div class="bar" style="height:7px;"><div class="bar-fill" style="width:${pct.toFixed(1)}%;"></div></div>
           </div>
         `;
-      }).join('') : '<div class="empty-tip">暂无额外营收</div>';
+      }).join('') : '<div class="empty-tip">该区间暂无额外营收</div>';
 
       const trendBox = document.getElementById('trendChart');
-      const dates = Array.from(daysSet).sort().slice(-10);
-      if (!dates.length) {
-        trendBox.innerHTML = '<div class="empty-tip">暂无趋势数据</div>';
-        return;
-      }
-      const rows = dates.map(d => {
+      const trendDates = allDates.slice(-14);
+      const rows = trendDates.map(d => {
         const dayTx = txs.filter(t => t.date === d);
         return {
           label: d.slice(5),
           exp: dayTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0),
-          inc: dayTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0)
+          inc: dayTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0),
+          isRest: !DAY_STATUS_META[getDayStatus(d, store.config, store.dayStatus)].paid
         };
       });
       const maxVal = Math.max(100, ...rows.map(r => Math.max(r.exp, r.inc)));
       trendBox.innerHTML = `
-        <div style="display:flex;align-items:flex-end;justify-content:space-around;height:200px;padding-top:16px;gap:8px;">
+        <div style="display:flex;align-items:flex-end;justify-content:space-around;height:200px;padding-top:16px;gap:6px;">
           ${rows.map(r => {
             const eh = Math.max(4, (r.exp / maxVal) * 150);
             const ih = Math.max(4, (r.inc / maxVal) * 150);
             return `
               <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;">
-                <div style="display:flex;align-items:flex-end;gap:4px;height:155px;">
-                  <div title="真实花销 ¥${r.exp}" style="width:14px;height:${eh}px;background:var(--danger);border-radius:4px 4px 0 0;"></div>
-                  <div title="额外营收 ¥${r.inc}" style="width:14px;height:${ih}px;background:var(--primary);border-radius:4px 4px 0 0;"></div>
+                <div style="display:flex;align-items:flex-end;gap:3px;height:155px;">
+                  <div title="真实花销 ¥${r.exp}" style="width:11px;height:${eh}px;background:var(--danger);border-radius:4px 4px 0 0;"></div>
+                  <div title="额外营收 ¥${r.inc}" style="width:11px;height:${ih}px;background:var(--primary);border-radius:4px 4px 0 0;"></div>
                 </div>
-                <span style="font-size:11px;color:var(--muted);">${r.label}</span>
+                <span style="font-size:10px;color:${r.isRest ? 'var(--warn)' : 'var(--muted)'};">${r.label}${r.isRest ? '休' : ''}</span>
               </div>
             `;
           }).join('')}
@@ -2737,6 +2928,7 @@
         <div style="display:flex;justify-content:center;gap:16px;font-size:11px;color:var(--muted);margin-top:8px;">
           <span><span style="display:inline-block;width:8px;height:8px;background:var(--danger);border-radius:2px;margin-right:4px;"></span>每日真实花销</span>
           <span><span style="display:inline-block;width:8px;height:8px;background:var(--primary);border-radius:2px;margin-right:4px;"></span>每日额外营收</span>
+          <span style="color:var(--warn);">标“休”为休息/无薪事假日</span>
         </div>
       `;
     }
@@ -2745,7 +2937,7 @@
       const c = store.config;
       const m = getScheduleMetrics(c);
       document.getElementById('fixedSummaryLine').textContent =
-        `当前生效固定支出合计：¥${m.fixedMonthly.toLocaleString()}/月（分摊到每个工作日 ¥${m.fixedDaily.toFixed(2)}）· 取消勾选即可下月停用`;
+        `当前生效固定支出合计：¥${m.fixedMonthly.toLocaleString()}/月（按 30 个自然日摊销 ¥${m.fixedDaily.toFixed(2)}/天，周末与请假照常消耗）`;
 
       const list = c.fixedItems || [];
       const box = document.getElementById('fixedItemsList');
@@ -2802,6 +2994,10 @@
       document.getElementById('setLunchEnd').value = c.lunchEnd;
       document.getElementById('setWorkDays').value = c.workDays;
       document.getElementById('setCountMode').value = c.countMode;
+      const workWeekdays = Array.isArray(c.workWeekdays) ? c.workWeekdays : [1, 2, 3, 4, 5];
+      document.querySelectorAll('#weekdayPicker [data-wd]').forEach(btn => {
+        btn.classList.toggle('active', workWeekdays.includes(Number(btn.dataset.wd)));
+      });
 
       const paid = !!c.overtimePaid;
       const rateType = c.overtimeRateType || 'multiplier';
@@ -3000,12 +3196,80 @@
       renderFixedItems();
     });
 
-    document.querySelectorAll('#rangeFilter .switch-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        analyticsDays = Number(btn.dataset.days);
-        document.querySelectorAll('#rangeFilter .switch-pill').forEach(b => b.classList.toggle('active', b === btn));
-        renderAnalytics();
+    function setRangePreset(preset) {
+      const now = new Date();
+      const endStr = todayStr(now);
+      let startStr = monthStartStr(now);
+      if (preset === '7') {
+        const d = new Date(now); d.setDate(d.getDate() - 6);
+        startStr = todayStr(d);
+      } else if (preset === '30') {
+        const d = new Date(now); d.setDate(d.getDate() - 29);
+        startStr = todayStr(d);
+      }
+      if (preset !== 'custom') {
+        document.getElementById('rangeStart').value = startStr;
+        document.getElementById('rangeEnd').value = endStr;
+      }
+      document.querySelectorAll('#rangeFilter .switch-pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.preset === preset);
       });
+      renderAnalytics();
+    }
+    document.querySelectorAll('#rangeFilter .switch-pill').forEach(btn => {
+      btn.addEventListener('click', () => setRangePreset(btn.dataset.preset || 'mtd'));
+    });
+    document.getElementById('applyRangeBtn').addEventListener('click', () => setRangePreset('custom'));
+    ['rangeStart', 'rangeEnd'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => setRangePreset('custom'));
+    });
+
+    document.getElementById('todayStatusSelect').addEventListener('change', async (e) => {
+      const today = todayStr();
+      store.dayStatus = store.dayStatus || {};
+      const val = e.target.value;
+      if (val === 'auto') delete store.dayStatus[today];
+      else store.dayStatus[today] = val;
+      await persist();
+      renderTodayTick();
+      if (document.getElementById('tab-history').classList.contains('active')) renderHistory();
+      if (document.getElementById('tab-analytics').classList.contains('active')) renderAnalytics();
+    });
+
+    document.getElementById('histStatusSaveBtn').addEventListener('click', async () => {
+      const d = document.getElementById('histStatusDate').value || todayStr();
+      const val = document.getElementById('histStatusVal').value;
+      store.dayStatus = store.dayStatus || {};
+      if (val === 'auto') delete store.dayStatus[d];
+      else store.dayStatus[d] = val;
+      await persist();
+      renderHistory();
+      renderTodayTick();
+      if (document.getElementById('tab-analytics').classList.contains('active')) renderAnalytics();
+    });
+
+    document.querySelectorAll('#weekdayPicker [data-wd]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const wd = Number(btn.dataset.wd);
+        const cur = new Set(Array.isArray(store.config.workWeekdays) ? store.config.workWeekdays : [1, 2, 3, 4, 5]);
+        if (cur.has(wd)) cur.delete(wd); else cur.add(wd);
+        store.config.workWeekdays = Array.from(cur).sort((a, b) => a - b);
+        await persist();
+        syncSettingsUI();
+        renderTodayTick();
+      });
+    });
+    document.getElementById('presetDoubleRest').addEventListener('click', async () => {
+      store.config.workWeekdays = [1, 2, 3, 4, 5];
+      await persist();
+      syncSettingsUI();
+      renderTodayTick();
+    });
+    document.getElementById('presetSingleRest').addEventListener('click', async () => {
+      store.config.workWeekdays = [1, 2, 3, 4, 5, 6];
+      await persist();
+      syncSettingsUI();
+      renderTodayTick();
     });
 
     document.getElementById('demoToggleBtn').addEventListener('click', async () => {
@@ -3370,20 +3634,26 @@
     window.addEventListener('resize', resizeCanvas);
 
     (async () => {
-      document.getElementById('histDate').value = todayStr();
+      const initToday = todayStr();
+      document.getElementById('histDate').value = initToday;
+      document.getElementById('histStatusDate').value = initToday;
+      document.getElementById('rangeStart').value = monthStartStr();
+      document.getElementById('rangeEnd').value = initToday;
       syncHistCatSelect();
       renderCategoryChips();
       if (window.salaryAPI) {
         store = await window.salaryAPI.loadStore();
+        store.dayStatus = store.dayStatus || {};
         window.salaryAPI.onStoreUpdated((updated) => {
           store = updated;
+          store.dayStatus = store.dayStatus || {};
           renderTodayTick();
           renderTodayTxList();
         });
         window.salaryAPI.onNavigateTab((tab) => switchTab(tab));
       } else {
         const qTheme = new URLSearchParams(location.search).get('previewTheme') || 'minimal';
-        const today = todayStr();
+        const today = initToday;
         window.salaryAPI = {
           saveStore: async () => ({ ok: true }),
           toggleWidget: async () => ({ ok: true }),
@@ -3393,6 +3663,7 @@
         store = {
           config: {
             salaryMin: 18000, salaryMax: 22000, workStart: '09:00', lunchStart: '12:00', lunchEnd: '13:30', workEnd: '18:30', workDays: 21.75,
+            workWeekdays: [1, 2, 3, 4, 5],
             fixedItems: [
               { id: 'fix_rent', name: '房租 / 房贷', category: '房租房贷', amount: 3500, enabled: true },
               { id: 'fix_util', name: '水电燃气宽带', category: '居家账单', amount: 500, enabled: true },
@@ -3411,6 +3682,7 @@
             { id: 'p2', date: today, type: 'expense', category: '🎫 会员/订阅', amount: 15, note: 'QQ会员单月' },
             { id: 'p3', date: today, type: 'income', category: '🎁 奖金/报销', amount: 50, note: '下午茶红包' }
           ],
+          dayStatus: {},
           dailySnapshots: {}
         };
       }

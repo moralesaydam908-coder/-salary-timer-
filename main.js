@@ -44,7 +44,8 @@ const DEFAULT_STORE = {
     housingRate: 12,
     specialDeduction: 1500,
     showHousingPerk: true,
-    overtimeAfterTax: true
+    overtimeAfterTax: true,
+    workWeekdays: [1, 2, 3, 4, 5] // 0=周日, 1=周一 ... 6=周六（默认双休）
   },
   session: {
     date: '',
@@ -54,6 +55,7 @@ const DEFAULT_STORE = {
     overtimeStartTs: null,
     overtimeAccumSec: 0
   },
+  dayStatus: {}, // { 'YYYY-MM-DD': 'work' | 'rest' | 'paid_leave' | 'unpaid_leave' }
   transactions: [],
   dailySnapshots: {}
 };
@@ -78,6 +80,10 @@ function loadStore() {
         ];
       }
 
+      if (!Array.isArray(mergedConfig.workWeekdays)) {
+        mergedConfig.workWeekdays = [1, 2, 3, 4, 5];
+      }
+
       if (!['minimal', 'festive', 'scifi', 'pet'].includes(mergedConfig.themeStyle)) {
         mergedConfig.themeStyle = 'minimal';
       }
@@ -85,6 +91,7 @@ function loadStore() {
       return {
         config: mergedConfig,
         session: { ...DEFAULT_STORE.session, ...(parsed.session || {}) },
+        dayStatus: parsed.dayStatus || {},
         transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
         dailySnapshots: parsed.dailySnapshots || {}
       };

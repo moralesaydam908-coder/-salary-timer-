@@ -414,12 +414,22 @@
       return { isTaxCalc: true, grossMonthly, netMonthly, socialPersonal, housingPersonal, monthlyTax, marginalRate };
     }
 
+    function getDayStatus(dateStr, c, dayStatusMap) {
+      const override = dayStatusMap && dayStatusMap[dateStr];
+      if (override && ['work', 'rest', 'paid_leave', 'unpaid_leave'].includes(override)) return override;
+      const parts = String(dateStr).split('-').map(Number);
+      const dow = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1).getDay();
+      const workdays = Array.isArray(c.workWeekdays) ? c.workWeekdays : [1, 2, 3, 4, 5];
+      return workdays.includes(dow) ? 'work' : 'rest';
+    }
+
     function computeToday() {
       if (!store) return;
       const c = store.config;
       const s = store.session || {};
       const today = todayStr();
       const style = c.themeStyle || 'minimal';
+      const todayType = getDayStatus(today, c, store.dayStatus);
 
       el.widget.className = `widget theme-${style}` + (c.privacy ? ' privacy' : '');
 
@@ -432,11 +442,12 @@
       const sMid = ((Number(c.salaryMin) || 0) + (Number(c.salaryMax) || Number(c.salaryMin) || 0)) / 2;
       const days = Math.max(1, Number(c.workDays) || 21.75);
       const taxInfo = calcTaxMetrics(c, sMid);
-      const secRate = (taxInfo.netMonthly / days) / totalWorkSec;
+      const dayPay = taxInfo.netMonthly / days;
+      const secRate = dayPay / totalWorkSec;
       const grossSecRate = (sMid / days) / totalWorkSec;
 
       const fixedMonthly = (c.fixedItems || []).filter(i => i.enabled !== false).reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
-      const fixedDaily = fixedMonthly / days;
+      const fixedDaily = fixedMonthly / 30; // 按自然日摊销（周末/请假也照常消耗房租与订阅）
 
       let todayExp = 0;
       let todayExtraInc = 0;
@@ -461,7 +472,13 @@
       const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
       remainToEndSec = Math.max(0, end - nowSec);
 
-      if (isStarted) {
+      if (todayType === 'rest' || todayType === 'unpaid_leave') {
+        status = 'idle';
+        workedSec = 0;
+      } else if (todayType === 'paid_leave') {
+        status = 'done';
+        workedSec = totalWorkSec;
+      } else if (isStarted) {
         let startSec = start;
         if (c.countMode === 'checkin' && s.checkinTs && !c.demoMode) {
           const d = new Date(s.checkinTs);
@@ -488,7 +505,7 @@
       const otTaxFactor = (taxInfo.isTaxCalc && c.overtimeAfterTax !== false) ? (1 - taxInfo.marginalRate) : 1;
       const overtimeEarned = c.overtimePaid ? (billableOtSec / 3600) * otHourlyGross * otTaxFactor : 0;
 
-      const baseEarned = workedSec * secRate;
+      const baseEarned = todayType === 'paid_leave' ? dayPay : ((todayType === 'rest' || todayType === 'unpaid_leave') ? 0 : workedSec * secRate);
       const totalIncome = baseEarned + overtimeEarned + todayExtraInc;
       const totalCost = fixedDaily + todayExp;
       const net = totalIncome - totalCost;
@@ -501,11 +518,14 @@
       el.dot.className = 'dot' + (isOtActive ? ' warn' : (status === 'lunch' ? ' warn' : (status === 'idle' ? ' idle' : '')));
       const prefix = style === 'festive' ? '🏮 ' : (style === 'scifi' ? '◈ ' : (style === 'pet' ? '🐾 ' : '◯ '));
       const taxLabel = taxInfo.isTaxCalc ? '税后' : '';
+      const dayTag = todayType === 'rest' ? '休息日(无薪)' : (todayType === 'unpaid_leave' ? '无薪事假' : (todayType === 'paid_leave' ? '带薪年假' : ''));
       el.statusLabel.textContent = prefix + (isOtActive
         ? (c.overtimePaid ? (otCapReached ? '加班已封顶' : `有偿加班(${taxLabel || '实时'})`) : '无偿加班中')
-        : (c.displayMode === 'net'
-          ? (c.demoMode ? `今日${taxLabel}净赚(模拟)` : `今日${taxLabel}净赚`)
-          : (c.demoMode ? `今日${taxLabel}实收(模拟)` : `今日${taxLabel}实收`)));
+        : (dayTag
+          ? `${dayTag} · ${c.displayMode === 'net' ? '今日净结余' : '今日实收'}`
+          : (c.displayMode === 'net'
+            ? (c.demoMode ? `今日${taxLabel}净赚(模拟)` : `今日${taxLabel}净赚`)
+            : (c.demoMode ? `今日${taxLabel}实收(模拟)` : `今日${taxLabel}实收`))));
 
       if (!isStarted && !isOtActive && otSec <= 0) {
         el.subTag.textContent = '点 ↗ 打卡上班';
