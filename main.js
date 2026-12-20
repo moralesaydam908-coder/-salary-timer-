@@ -45,7 +45,8 @@ const DEFAULT_STORE = {
     specialDeduction: 1500,
     showHousingPerk: true,
     overtimeAfterTax: true,
-    workWeekdays: [1, 2, 3, 4, 5] // 0=周日, 1=周一 ... 6=周六（默认双休）
+    workWeekdays: [1, 2, 3, 4, 5], // 0=周日, 1=周一 ... 6=周六（默认双休）
+    autoTransferFixed: true // 每日自动转入固定支出成本（即使未打开应用也会自动补录）
   },
   session: {
     date: '',
@@ -56,9 +57,87 @@ const DEFAULT_STORE = {
     overtimeAccumSec: 0
   },
   dayStatus: {}, // { 'YYYY-MM-DD': 'work' | 'rest' | 'paid_leave' | 'unpaid_leave' }
+  dailyFixedLedger: {}, // { 'YYYY-MM-DD': { amount, monthlyTotal, items, auto, settledAt } }
+  lastAutoFixedDate: '',
   transactions: [],
   dailySnapshots: {}
 };
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function formatLocalDate(d = new Date()) {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
+function parseLocalDate(str) {
+  const [y, m, d] = String(str || '').split('-').map(Number);
+  if (!y || !m || !d) return new Date();
+  return new Date(y, m - 1, d);
+}
+
+function ensureAutoFixedLedger(store) {
+  if (!store || !store.config) return false;
+  store.dailyFixedLedger = store.dailyFixedLedger || {};
+  if (store.config.autoTransferFixed === false) return false;
+
+  const today = formatLocalDate();
+  const enabledFixed = (store.config.fixedItems || []).filter(i => i.enabled !== false && Number(i.amount) > 0);
+  const fixedMonthly = enabledFixed.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+  const fixedDaily = Math.round((fixedMonthly / 30) * 100) / 100;
+  if (fixedDaily <= 0) return false;
+
+  const now = new Date();
+  const monthStart = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-01`;
+  const minLookbackDate = new Date(now);
+  minLookbackDate.setDate(minLookbackDate.getDate() - 90);
+  const minLookbackStr = formatLocalDate(minLookbackDate);
+
+  let startStr = monthStart;
+  if (store.lastAutoFixedDate && store.lastAutoFixedDate < startStr) {
+    startStr = store.lastAutoFixedDate < minLookbackStr ? minLookbackStr : store.lastAutoFixedDate;
+  }
+
+  const snapshot = {
+    amount: fixedDaily,
+    monthlyTotal: fixedMonthly,
+    items: enabledFixed.map(i => ({
+      name: i.name || '固定支出',
+      category: i.category || '其他固定',
+      monthly: Number(i.amount) || 0,
+      daily: Math.round(((Number(i.amount) || 0) / 30) * 100) / 100
+    })),
+    auto: true,
+    settledAt: now.toISOString()
+  };
+
+  let changed = false;
+  const cur = parseLocalDate(startStr);
+  const end = parseLocalDate(today);
+  let guard = 0;
+  while (cur <= end && guard < 120) {
+    const dStr = formatLocalDate(cur);
+    if (dStr === today) {
+      const prev = store.dailyFixedLedger[dStr];
+      if (!prev || prev.amount !== snapshot.amount || JSON.stringify(prev.items) !== JSON.stringify(snapshot.items)) {
+        store.dailyFixedLedger[dStr] = snapshot;
+        changed = true;
+      }
+    } else if (!store.dailyFixedLedger[dStr]) {
+      store.dailyFixedLedger[dStr] = { ...snapshot };
+      changed = true;
+    }
+    cur.setDate(cur.getDate() + 1);
+    guard++;
+  }
+
+  if (store.lastAutoFixedDate !== today) {
+    store.lastAutoFixedDate = today;
+    changed = true;
+  }
+  return changed;
+}
 
 function getDataPath() {
   return path.join(app.getPath('userData'), 'salary-timer-data.json');
@@ -66,6 +145,7 @@ function getDataPath() {
 
 function loadStore() {
   const filePath = getDataPath();
+  let store = null;
   try {
     if (fs.existsSync(filePath)) {
       const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
@@ -88,10 +168,12 @@ function loadStore() {
         mergedConfig.themeStyle = 'minimal';
       }
 
-      return {
+      store = {
         config: mergedConfig,
         session: { ...DEFAULT_STORE.session, ...(parsed.session || {}) },
         dayStatus: parsed.dayStatus || {},
+        dailyFixedLedger: parsed.dailyFixedLedger || {},
+        lastAutoFixedDate: parsed.lastAutoFixedDate || '',
         transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
         dailySnapshots: parsed.dailySnapshots || {}
       };
@@ -99,7 +181,11 @@ function loadStore() {
   } catch (err) {
     console.error('Failed to read store:', err);
   }
-  return JSON.parse(JSON.stringify(DEFAULT_STORE));
+  if (!store) store = JSON.parse(JSON.stringify(DEFAULT_STORE));
+  if (ensureAutoFixedLedger(store)) {
+    saveStore(store);
+  }
+  return store;
 }
 
 function saveStore(store) {

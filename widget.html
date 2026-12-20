@@ -447,7 +447,10 @@
       const grossSecRate = (sMid / days) / totalWorkSec;
 
       const fixedMonthly = (c.fixedItems || []).filter(i => i.enabled !== false).reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
-      const fixedDaily = fixedMonthly / 30; // 按自然日摊销（周末/请假也照常消耗房租与订阅）
+      const todayFixedRec = store.dailyFixedLedger && store.dailyFixedLedger[today];
+      const fixedDaily = c.autoTransferFixed === false
+        ? 0
+        : (todayFixedRec && typeof todayFixedRec.amount === 'number' ? todayFixedRec.amount : fixedMonthly / 30);
 
       let todayExp = 0;
       let todayExtraInc = 0;

@@ -1261,6 +1261,73 @@
     }
     .tx-del:hover { color: var(--danger); }
 
+    /* 每日自动转入固定支出小蓝框 */
+    .auto-fixed-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      font-size: 12.5px;
+      margin-bottom: 6px;
+    }
+    [data-style="scifi"] .auto-fixed-box {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.42);
+    }
+    .auto-fixed-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .auto-fixed-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-weight: 700;
+      color: #1d4ed8;
+    }
+    [data-style="scifi"] .auto-fixed-title { color: #7dd3fc; }
+    .auto-fixed-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(37, 99, 235, 0.14);
+      color: #1d4ed8;
+    }
+    [data-style="scifi"] .auto-fixed-badge {
+      background: rgba(56, 189, 248, 0.2);
+      color: #38bdf8;
+    }
+    .auto-fixed-detail {
+      font-size: 11.5px;
+      color: #3b63a8;
+      line-height: 1.45;
+    }
+    [data-style="scifi"] .auto-fixed-detail { color: #bae6fd; }
+    .auto-fixed-amt {
+      font-weight: 800;
+      font-size: 13.5px;
+      color: #1d4ed8;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    [data-style="scifi"] .auto-fixed-amt { color: #38bdf8; }
+    .auto-fixed-sub {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 500;
+      opacity: 0.78;
+    }
+
     /* 自定义固定支出条目 */
     .fixed-item {
       display: grid;
@@ -2233,6 +2300,13 @@
               勾选生效的条目才会按月摊销到每天；只充一个月的会员请记在“真实花销 → 🎫 会员/订阅”里
             </p>
           </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:12px;color:var(--muted);font-weight:600;">每日自动转入：</span>
+            <select id="setAutoTransferFixed" style="width:auto;padding:5px 10px;font-size:12px;border-radius:8px;">
+              <option value="true">开启（未打开应用也会自动补录）</option>
+              <option value="false">关闭（仅统计手动记账）</option>
+            </select>
+          </div>
         </div>
 
         <!-- 添加新固定支出 -->
@@ -2398,6 +2472,108 @@
       return res;
     }
 
+    function ensureAutoFixedLedger(targetStore = store, forceTodaySync = false) {
+      if (!targetStore || !targetStore.config) return false;
+      targetStore.dailyFixedLedger = targetStore.dailyFixedLedger || {};
+      if (targetStore.config.autoTransferFixed === false) return false;
+
+      const today = todayStr();
+      const enabledFixed = (targetStore.config.fixedItems || []).filter(i => i.enabled !== false && Number(i.amount) > 0);
+      const fixedMonthly = enabledFixed.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+      const fixedDaily = Math.round((fixedMonthly / 30) * 100) / 100;
+      if (fixedDaily <= 0) return false;
+
+      const now = new Date();
+      const mStart = monthStartStr(now);
+      const minLookback = new Date(now);
+      minLookback.setDate(minLookback.getDate() - 90);
+      const minLookbackStr = todayStr(minLookback);
+
+      let startStr = mStart;
+      if (targetStore.lastAutoFixedDate && targetStore.lastAutoFixedDate < startStr) {
+        startStr = targetStore.lastAutoFixedDate < minLookbackStr ? minLookbackStr : targetStore.lastAutoFixedDate;
+      }
+
+      const snapshot = {
+        amount: fixedDaily,
+        monthlyTotal: fixedMonthly,
+        items: enabledFixed.map(i => ({
+          name: i.name || '固定支出',
+          category: i.category || '其他固定',
+          monthly: Number(i.amount) || 0,
+          daily: Math.round(((Number(i.amount) || 0) / 30) * 100) / 100
+        })),
+        auto: true,
+        settledAt: now.toISOString()
+      };
+
+      let changed = false;
+      const dates = enumerateDates(startStr, today);
+      dates.forEach(dStr => {
+        if (dStr === today) {
+          const prev = targetStore.dailyFixedLedger[dStr];
+          if (forceTodaySync || !prev || prev.amount !== snapshot.amount || JSON.stringify(prev.items) !== JSON.stringify(snapshot.items)) {
+            targetStore.dailyFixedLedger[dStr] = { ...snapshot };
+            changed = true;
+          }
+        } else if (!targetStore.dailyFixedLedger[dStr]) {
+          targetStore.dailyFixedLedger[dStr] = { ...snapshot };
+          changed = true;
+        }
+      });
+
+      if (targetStore.lastAutoFixedDate !== today) {
+        targetStore.lastAutoFixedDate = today;
+        changed = true;
+      }
+      return changed;
+    }
+
+    function getDayFixedRecord(dateStr, m) {
+      const c = store.config || {};
+      const rec = store.dailyFixedLedger && store.dailyFixedLedger[dateStr];
+      if (rec && typeof rec.amount === 'number') {
+        return rec;
+      }
+      if (c.autoTransferFixed === false) {
+        return { amount: 0, monthlyTotal: 0, items: [], auto: false };
+      }
+      const enabledFixed = (c.fixedItems || []).filter(i => i.enabled !== false && Number(i.amount) > 0);
+      return {
+        amount: Math.round((m.fixedDaily || 0) * 100) / 100,
+        monthlyTotal: m.fixedMonthly || 0,
+        items: enabledFixed.map(i => ({
+          name: i.name || '固定支出',
+          category: i.category || '其他固定',
+          monthly: Number(i.amount) || 0,
+          daily: Math.round(((Number(i.amount) || 0) / 30) * 100) / 100
+        })),
+        auto: true
+      };
+    }
+
+    function renderAutoFixedBoxHtml(dateStr, rec, isToday) {
+      if (!rec || !rec.amount || rec.amount <= 0) return '';
+      const detailText = (rec.items && rec.items.length)
+        ? rec.items.map(i => `${i.name} ¥${Number(i.daily).toFixed(2)}`).join(' · ')
+        : `月固定 ¥${Number(rec.monthlyTotal || 0).toLocaleString()} ÷ 30 自然日`;
+      return `
+        <div class="auto-fixed-box">
+          <div class="auto-fixed-left">
+            <div class="auto-fixed-title">
+              <span class="auto-fixed-badge">自动转入</span>
+              <span>${isToday ? '今日固定支出成本' : '当日固定支出成本'}</span>
+            </div>
+            <div class="auto-fixed-detail">${detailText}</div>
+          </div>
+          <div class="auto-fixed-amt">
+            -¥${Number(rec.amount).toFixed(2)}
+            <span class="auto-fixed-sub">自然日自动扣转</span>
+          </div>
+        </div>
+      `;
+    }
+
     function getScheduleMetrics(c) {
       const start = timeToSec(c.workStart);
       const lStart = timeToSec(c.lunchStart);
@@ -2480,13 +2656,12 @@
 
     function renderTodayTxList() {
       const today = todayStr();
+      const m = getScheduleMetrics(store.config);
+      const todayFixedRec = getDayFixedRecord(today, m);
+      const fixedBoxHtml = renderAutoFixedBoxHtml(today, todayFixedRec, true);
       const list = (store.transactions || []).filter(t => t.date === today).reverse();
       const box = document.getElementById('todayTxList');
-      if (!list.length) {
-        box.innerHTML = '<div class="empty-tip">今天还没记过真实花销或额外营收，有单月临时会员、餐饮或外快随时记一笔～</div>';
-        return;
-      }
-      box.innerHTML = list.map(t => `
+      const listHtml = list.length ? list.map(t => `
         <div class="tx-item">
           <div class="tx-left">
             <span class="tx-cat">${t.category}</span>
@@ -2499,7 +2674,8 @@
             <button class="tx-del" data-id="${t.id}" title="删除">✕</button>
           </div>
         </div>
-      `).join('');
+      `).join('') : '<div class="empty-tip" style="padding:10px 0;">今天还没记过其他真实花销或额外营收，有餐饮、临时会员或外快随时记一笔～</div>';
+      box.innerHTML = fixedBoxHtml + listHtml;
       box.querySelectorAll('.tx-del').forEach(btn => {
         btn.addEventListener('click', async () => {
           store.transactions = store.transactions.filter(t => t.id !== btn.dataset.id);
@@ -2522,6 +2698,12 @@
       const c = store.config;
       const s = store.session || {};
       const today = todayStr();
+      if (c.autoTransferFixed !== false && store.lastAutoFixedDate !== today) {
+        if (ensureAutoFixedLedger(store)) {
+          persist();
+          renderTodayTxList();
+        }
+      }
       const m = getScheduleMetrics(c);
 
       applyThemeStyle();
@@ -2638,8 +2820,9 @@
       const earnedTax = (m.taxInfo.monthlyTax / m.days) * workProgress;
       const earnedHousingDouble = (m.taxInfo.housingDouble / m.days) * workProgress;
 
+      const todayFixedAmt = getDayFixedRecord(today, m).amount;
       const totalIncome = baseEarned + overtimeEarned + todayExtraInc;
-      const totalCost = m.fixedDaily + todayExp;
+      const totalCost = todayFixedAmt + todayExp;
       const net = totalIncome - totalCost;
 
       const bigVal = c.displayMode === 'net' ? net : totalIncome;
@@ -2653,7 +2836,7 @@
         ? `今日税前 ¥${grossBaseEarned.toFixed(2)} − 五险一金 ¥${earnedSocialHousing.toFixed(2)} − 个税 ¥${earnedTax.toFixed(2)} = 税后本职 ¥${baseEarned.toFixed(2)}${c.showHousingPerk !== false ? `（另含双边公积金 +¥${earnedHousingDouble.toFixed(1)}）` : ''} · `
         : (todayType === 'rest' ? '今日休息不计本职工资 · ' : (todayType === 'unpaid_leave' ? '今日无薪事假不计本职工资 · ' : ''));
       document.getElementById('bigSub').textContent = c.displayMode === 'net'
-        ? `${taxDetailText}税后总收入 ¥${totalIncome.toFixed(2)}（本职 ¥${baseEarned.toFixed(2)}${otPartText} + 额外 ¥${todayExtraInc.toFixed(2)}） − 总支出 ¥${totalCost.toFixed(2)}（自然日固定 ¥${m.fixedDaily.toFixed(1)} + 真实 ¥${todayExp.toFixed(1)}）`
+        ? `${taxDetailText}税后总收入 ¥${totalIncome.toFixed(2)}（本职 ¥${baseEarned.toFixed(2)}${otPartText} + 额外 ¥${todayExtraInc.toFixed(2)}） − 总支出 ¥${totalCost.toFixed(2)}（自动转入固定 ¥${todayFixedAmt.toFixed(1)} + 真实 ¥${todayExp.toFixed(1)}）`
         : `${taxDetailText}本职已赚 ¥${baseEarned.toFixed(2)}${otPartText} + 今日额外营收 ¥${todayExtraInc.toFixed(2)}`;
 
       const kpiBaseLabelEl = document.getElementById('kpiBaseLabel');
@@ -2729,6 +2912,9 @@
       Object.keys(store.dayStatus || {}).forEach(d => {
         if (!byDate[d]) byDate[d] = [];
       });
+      Object.keys(store.dailyFixedLedger || {}).forEach(d => {
+        if (!byDate[d]) byDate[d] = [];
+      });
       const today = todayStr();
       if (!byDate[today]) byDate[today] = [];
 
@@ -2745,9 +2931,11 @@
         const rawOverride = (store.dayStatus && store.dayStatus[date]) || 'auto';
         const meta = DAY_STATUS_META[statusKey];
         const dayBase = meta.paid ? m.dayPay : 0;
+        const dayFixedRec = getDayFixedRecord(date, m);
+        const dayFixedAmt = dayFixedRec.amount;
         const exp = items.filter(i => i.type === 'expense').reduce((s, i) => s + Number(i.amount), 0);
         const inc = items.filter(i => i.type === 'income').reduce((s, i) => s + Number(i.amount), 0);
-        const net = dayBase + inc - m.fixedDaily - exp;
+        const net = dayBase + inc - dayFixedAmt - exp;
         return `
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
@@ -2763,11 +2951,12 @@
                 </select>
               </div>
               <span style="font-size:12px;color:var(--muted);">
-                本职 ¥${dayBase.toFixed(0)} · 额外 +¥${inc.toFixed(0)} · 自然日固定 -¥${m.fixedDaily.toFixed(0)} · 真实花销 -¥${exp.toFixed(0)} ·
+                本职 ¥${dayBase.toFixed(0)} · 额外 +¥${inc.toFixed(0)} · 固定成本 -¥${dayFixedAmt.toFixed(0)} · 真实花销 -¥${exp.toFixed(0)} ·
                 <strong style="color:${net >= 0 ? 'var(--primary)' : 'var(--danger)'}">净盈利 ${net >= 0 ? '+' : '-'}¥${Math.abs(net).toFixed(0)}</strong>
               </span>
             </div>
             <div class="tx-list" style="margin-top:0;">
+              ${renderAutoFixedBoxHtml(date, dayFixedRec, date === today)}
               ${items.length ? items.map(t => `
                 <div class="tx-item">
                   <div class="tx-left">
@@ -2781,7 +2970,7 @@
                     <button class="tx-del" data-hid="${t.id}">✕</button>
                   </div>
                 </div>
-              `).join('') : '<div style="font-size:12px;color:var(--muted);padding:4px 2px;">当日无额外记账流水</div>'}
+              `).join('') : '<div style="font-size:12px;color:var(--muted);padding:2px 4px;">当日无其他手动记账流水</div>'}
             </div>
           </div>
         `;
@@ -2827,21 +3016,21 @@
 
       let workCount = 0, paidLeaveCount = 0, restCount = 0, unpaidLeaveCount = 0;
       let estBaseInc = 0;
+      let estFixedCost = 0;
       allDates.forEach(d => {
         const st = getDayStatus(d, store.config, store.dayStatus);
         if (st === 'work') { workCount++; estBaseInc += m.dayPay; }
         else if (st === 'paid_leave') { paidLeaveCount++; estBaseInc += m.dayPay; }
         else if (st === 'unpaid_leave') { unpaidLeaveCount++; }
         else { restCount++; }
+        estFixedCost += getDayFixedRecord(d, m).amount;
       });
 
       const realExp = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
       const extraInc = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
       const tempSubExp = txs.filter(t => t.type === 'expense' && t.category === '🎫 会员/订阅').reduce((s, t) => s + Number(t.amount), 0);
-      const fixedSubPart = (m.fixedSubMonthly / 30) * totalDays;
+      const fixedSubPart = store.config.autoTransferFixed === false ? 0 : (m.fixedSubMonthly / 30) * totalDays;
       const totalSub = tempSubExp + fixedSubPart;
-
-      const estFixedCost = m.fixedDaily * totalDays;
       const totalInc = estBaseInc + extraInc;
       const totalCost = estFixedCost + realExp;
       const net = totalInc - totalCost;
@@ -2936,8 +3125,12 @@
     function renderFixedItems() {
       const c = store.config;
       const m = getScheduleMetrics(c);
-      document.getElementById('fixedSummaryLine').textContent =
-        `当前生效固定支出合计：¥${m.fixedMonthly.toLocaleString()}/月（按 30 个自然日摊销 ¥${m.fixedDaily.toFixed(2)}/天，周末与请假照常消耗）`;
+      const settledDays = Object.keys(store.dailyFixedLedger || {}).length;
+      const autoEl = document.getElementById('setAutoTransferFixed');
+      if (autoEl) autoEl.value = c.autoTransferFixed === false ? 'false' : 'true';
+      document.getElementById('fixedSummaryLine').textContent = c.autoTransferFixed === false
+        ? `当前生效固定支出合计：¥${m.fixedMonthly.toLocaleString()}/月（每日自动转入已关闭）`
+        : `当前生效固定支出合计：¥${m.fixedMonthly.toLocaleString()}/月（按 30 自然日摊销 ¥${m.fixedDaily.toFixed(2)}/天 · 已自动转入 ${settledDays} 天）`;
 
       const list = c.fixedItems || [];
       const box = document.getElementById('fixedItemsList');
@@ -2956,12 +3149,19 @@
         </div>
       `).join('');
 
+      const afterFixedChange = async () => {
+        ensureAutoFixedLedger(store, true);
+        await persist();
+        renderFixedItems();
+        renderTodayTxList();
+        renderTodayTick();
+      };
+
       box.querySelectorAll('[data-fix-toggle]').forEach(cb => {
         cb.addEventListener('change', async () => {
           const target = store.config.fixedItems.find(i => i.id === cb.dataset.fixToggle);
           if (target) target.enabled = cb.checked;
-          await persist();
-          renderFixedItems();
+          await afterFixedChange();
         });
       });
 
@@ -2969,16 +3169,14 @@
         inp.addEventListener('change', async () => {
           const target = store.config.fixedItems.find(i => i.id === inp.dataset.fixAmt);
           if (target) target.amount = Math.max(0, Number(inp.value) || 0);
-          await persist();
-          renderFixedItems();
+          await afterFixedChange();
         });
       });
 
       box.querySelectorAll('[data-fix-del]').forEach(btn => {
         btn.addEventListener('click', async () => {
           store.config.fixedItems = store.config.fixedItems.filter(i => i.id !== btn.dataset.fixDel);
-          await persist();
-          renderFixedItems();
+          await afterFixedChange();
         });
       });
     }
@@ -3192,8 +3390,20 @@
       });
       document.getElementById('newFixedName').value = '';
       document.getElementById('newFixedAmount').value = '';
+      ensureAutoFixedLedger(store, true);
       await persist();
       renderFixedItems();
+      renderTodayTxList();
+      renderTodayTick();
+    });
+
+    document.getElementById('setAutoTransferFixed').addEventListener('change', async (e) => {
+      store.config.autoTransferFixed = e.target.value === 'true';
+      if (store.config.autoTransferFixed) ensureAutoFixedLedger(store, true);
+      await persist();
+      renderFixedItems();
+      renderTodayTxList();
+      renderTodayTick();
     });
 
     function setRangePreset(preset) {
@@ -3408,9 +3618,15 @@
 
     document.getElementById('exportCsvBtn').addEventListener('click', async () => {
       const header = '日期,类型,分类,金额,备注\n';
-      const rows = (store.transactions || []).map(t =>
-        `${t.date},${t.type === 'expense' ? '真实花销' : '额外营收'},${t.category},${t.amount},"${(t.note || '').replace(/"/g, '""')}"`
-      ).join('\n');
+      const autoRows = Object.entries(store.dailyFixedLedger || {}).map(([d, rec]) => {
+        const note = (rec.items || []).map(i => `${i.name} ¥${Number(i.daily).toFixed(2)}`).join(' / ');
+        return { date: d, line: `${d},自动转入-固定支出,固定支出成本,${Number(rec.amount).toFixed(2)},"${note.replace(/"/g, '""')}"` };
+      });
+      const txRows = (store.transactions || []).map(t => ({
+        date: t.date,
+        line: `${t.date},${t.type === 'expense' ? '真实花销' : '额外营收'},${t.category},${t.amount},"${(t.note || '').replace(/"/g, '""')}"`
+      }));
+      const rows = [...autoRows, ...txRows].sort((a, b) => a.date.localeCompare(b.date)).map(r => r.line).join('\n');
       await window.salaryAPI.exportCSV(header + rows);
     });
 
@@ -3644,9 +3860,12 @@
       if (window.salaryAPI) {
         store = await window.salaryAPI.loadStore();
         store.dayStatus = store.dayStatus || {};
+        store.dailyFixedLedger = store.dailyFixedLedger || {};
+        if (ensureAutoFixedLedger(store)) await persist();
         window.salaryAPI.onStoreUpdated((updated) => {
           store = updated;
           store.dayStatus = store.dayStatus || {};
+          store.dailyFixedLedger = store.dailyFixedLedger || {};
           renderTodayTick();
           renderTodayTxList();
         });
@@ -3664,6 +3883,7 @@
           config: {
             salaryMin: 18000, salaryMax: 22000, workStart: '09:00', lunchStart: '12:00', lunchEnd: '13:30', workEnd: '18:30', workDays: 21.75,
             workWeekdays: [1, 2, 3, 4, 5],
+            autoTransferFixed: true,
             fixedItems: [
               { id: 'fix_rent', name: '房租 / 房贷', category: '房租房贷', amount: 3500, enabled: true },
               { id: 'fix_util', name: '水电燃气宽带', category: '居家账单', amount: 500, enabled: true },
@@ -3683,8 +3903,11 @@
             { id: 'p3', date: today, type: 'income', category: '🎁 奖金/报销', amount: 50, note: '下午茶红包' }
           ],
           dayStatus: {},
+          dailyFixedLedger: {},
+          lastAutoFixedDate: '',
           dailySnapshots: {}
         };
+        ensureAutoFixedLedger(store);
       }
       renderTodayTick();
       renderTodayTxList();
