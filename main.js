@@ -7,6 +7,7 @@ let mainWin = null;
 
 const DEFAULT_FIXED_ITEMS = [
   { id: 'fix_rent', name: '房租 / 房贷', category: '房租房贷', amount: 3500, enabled: true },
+  { id: 'fix_loan', name: '贷款还款（房贷/车贷/分期）', category: '贷款还款', amount: 0, enabled: true },
   { id: 'fix_util', name: '水电燃气宽带', category: '居家账单', amount: 500, enabled: true },
   { id: 'fix_sub', name: '长期自动续费会员（如 iCloud / 音乐）', category: '长期订阅', amount: 68, enabled: true }
 ];
@@ -46,7 +47,8 @@ const DEFAULT_STORE = {
     showHousingPerk: true,
     overtimeAfterTax: true,
     workWeekdays: [1, 2, 3, 4, 5], // 0=周日, 1=周一 ... 6=周六（默认双休）
-    autoTransferFixed: true // 每日自动转入固定支出成本（即使未打开应用也会自动补录）
+    autoTransferFixed: true, // 每日自动转入固定支出成本（仅从记录起始日起自动补录）
+    trackingStartDate: '' // 开始记录日期，早于此日且无手动记录的日期不计营收与固定支出
   },
   session: {
     date: '',
@@ -80,24 +82,38 @@ function parseLocalDate(str) {
 function ensureAutoFixedLedger(store) {
   if (!store || !store.config) return false;
   store.dailyFixedLedger = store.dailyFixedLedger || {};
-  if (store.config.autoTransferFixed === false) return false;
-
   const today = formatLocalDate();
+  let changed = false;
+
+  if (!store.config.trackingStartDate) {
+    store.config.trackingStartDate = today;
+    // 清理之前误补录的、早于起始日且无任何手动流水/出勤记录的历史日期
+    const txDates = new Set((store.transactions || []).map(t => t.date));
+    const statusDates = new Set(Object.keys(store.dayStatus || {}));
+    Object.keys(store.dailyFixedLedger).forEach(d => {
+      if (d < today && !txDates.has(d) && !statusDates.has(d)) {
+        delete store.dailyFixedLedger[d];
+      }
+    });
+    changed = true;
+  }
+
+  if (store.config.autoTransferFixed === false) return changed;
+
   const enabledFixed = (store.config.fixedItems || []).filter(i => i.enabled !== false && Number(i.amount) > 0);
   const fixedMonthly = enabledFixed.reduce((s, i) => s + (Number(i.amount) || 0), 0);
   const fixedDaily = Math.round((fixedMonthly / 30) * 100) / 100;
-  if (fixedDaily <= 0) return false;
+  if (fixedDaily <= 0) return changed;
 
   const now = new Date();
-  const monthStart = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-01`;
   const minLookbackDate = new Date(now);
   minLookbackDate.setDate(minLookbackDate.getDate() - 90);
   const minLookbackStr = formatLocalDate(minLookbackDate);
 
-  let startStr = monthStart;
-  if (store.lastAutoFixedDate && store.lastAutoFixedDate < startStr) {
-    startStr = store.lastAutoFixedDate < minLookbackStr ? minLookbackStr : store.lastAutoFixedDate;
-  }
+  // 仅从 trackingStartDate 起补录，绝不把之前没记录的日子算进去
+  let startStr = store.config.trackingStartDate || today;
+  if (startStr < minLookbackStr) startStr = minLookbackStr;
+  if (startStr > today) startStr = today;
 
   const snapshot = {
     amount: fixedDaily,
@@ -112,7 +128,6 @@ function ensureAutoFixedLedger(store) {
     settledAt: now.toISOString()
   };
 
-  let changed = false;
   const cur = parseLocalDate(startStr);
   const end = parseLocalDate(today);
   let guard = 0;
@@ -155,9 +170,18 @@ function loadStore() {
       if (!Array.isArray(mergedConfig.fixedItems)) {
         mergedConfig.fixedItems = [
           { id: 'fix_rent', name: '房租 / 房贷', category: '房租房贷', amount: Number(mergedConfig.fixedRent) || 3500, enabled: true },
+          { id: 'fix_loan', name: '贷款还款（房贷/车贷/分期）', category: '贷款还款', amount: 0, enabled: true },
           { id: 'fix_util', name: '水电燃气宽带', category: '居家账单', amount: Number(mergedConfig.fixedUtility) || 500, enabled: true },
           { id: 'fix_sub', name: '长期自动续费会员', category: '长期订阅', amount: Number(mergedConfig.fixedSub) || 68, enabled: true }
         ];
+      } else if (!mergedConfig.fixedItems.some(i => i.category === '贷款还款' || i.id === 'fix_loan')) {
+        mergedConfig.fixedItems.splice(1, 0, {
+          id: 'fix_loan',
+          name: '贷款还款（房贷/车贷/分期）',
+          category: '贷款还款',
+          amount: 0,
+          enabled: true
+        });
       }
 
       if (!Array.isArray(mergedConfig.workWeekdays)) {

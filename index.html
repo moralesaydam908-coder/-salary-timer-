@@ -1940,6 +1940,41 @@
         <div class="big-sub" id="bigSub">点击上方按钮开始核对今日时间</div>
       </div>
 
+      <!-- 截至目前挣了多少钱（可选时间段实时计算，自动排除未记录日期） -->
+      <div class="card" style="padding:14px 18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3 style="font-size:14px;margin:0;">💰 截至目前挣了多少钱</h3>
+            <div class="switch-group" id="earnPresetBar">
+              <button class="switch-pill active" data-epreset="recorded">全部已记录</button>
+              <button class="switch-pill" data-epreset="mtd">本月至今</button>
+              <button class="switch-pill" data-epreset="7">近 7 天</button>
+              <button class="switch-pill" data-epreset="30">近 30 天</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;">
+            <input type="date" id="earnStart" style="width:136px;padding:5px 8px;font-size:12px;" />
+            <span>至</span>
+            <input type="date" id="earnEnd" style="width:136px;padding:5px 8px;font-size:12px;" />
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
+          <div style="padding:10px 12px;border-radius:12px;background:var(--card-soft);">
+            <div style="font-size:11.5px;color:var(--muted);">期间累计挣了（税后总收入）</div>
+            <div id="earnTotalInc" style="font-size:18px;font-weight:800;color:var(--primary);margin-top:3px;font-variant-numeric:tabular-nums;">¥0.00</div>
+          </div>
+          <div style="padding:10px 12px;border-radius:12px;background:var(--card-soft);">
+            <div style="font-size:11.5px;color:var(--muted);">期间总支出（含固定与贷款）</div>
+            <div id="earnTotalCost" style="font-size:18px;font-weight:800;color:var(--danger);margin-top:3px;font-variant-numeric:tabular-nums;">-¥0.00</div>
+          </div>
+          <div style="padding:10px 12px;border-radius:12px;background:var(--card-soft);">
+            <div style="font-size:11.5px;color:var(--muted);">期间真实净盈利</div>
+            <div id="earnNet" style="font-size:18px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;">¥0.00</div>
+          </div>
+        </div>
+        <div id="earnMetaLine" style="margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.5;">仅统计已记录日期（未记录的日期不计营收与固定支出）</div>
+      </div>
+
       <!-- 今日快速记一笔 -->
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
@@ -2366,8 +2401,9 @@
 
         <!-- 添加新固定支出 -->
         <div style="display:grid;grid-template-columns:1.2fr 0.9fr 0.8fr auto;gap:8px;margin-bottom:12px;">
-          <input type="text" id="newFixedName" placeholder="名称，如 停车费 / 健身房月卡 / 百度网盘" />
+          <input type="text" id="newFixedName" placeholder="名称，如 车贷 / 消费贷 / 信用卡分期 / 停车费" />
           <select id="newFixedCat">
+            <option value="贷款还款">💳 贷款还款</option>
             <option value="房租房贷">房租房贷</option>
             <option value="居家账单">居家账单</option>
             <option value="长期订阅">长期订阅</option>
@@ -2383,7 +2419,7 @@
   </main>
 
   <script>
-    const EXPENSE_CATS = ['🍜 餐饮', '🎫 会员/订阅', '🎮 玩乐社交', '🚇 交通出行', '🛍️ 购物日用', '🏥 医疗学习', '📦 其他支出'];
+    const EXPENSE_CATS = ['🍜 餐饮', '💳 贷款还款', '🎫 会员/订阅', '🎮 玩乐社交', '🚇 交通出行', '🛍️ 购物日用', '🏥 医疗学习', '📦 其他支出'];
     const INCOME_CATS = ['💼 副业/兼职', '🎁 奖金/报销', '📈 理财/分红', '♻️ 二手/返现', '✨ 其他营收'];
 
     let store = null;
@@ -2530,24 +2566,36 @@
     function ensureAutoFixedLedger(targetStore = store, forceTodaySync = false) {
       if (!targetStore || !targetStore.config) return false;
       targetStore.dailyFixedLedger = targetStore.dailyFixedLedger || {};
-      if (targetStore.config.autoTransferFixed === false) return false;
-
       const today = todayStr();
+      let changed = false;
+
+      if (!targetStore.config.trackingStartDate) {
+        targetStore.config.trackingStartDate = today;
+        const txDates = new Set((targetStore.transactions || []).map(t => t.date));
+        const statusDates = new Set(Object.keys(targetStore.dayStatus || {}));
+        Object.keys(targetStore.dailyFixedLedger).forEach(d => {
+          if (d < today && !txDates.has(d) && !statusDates.has(d)) {
+            delete targetStore.dailyFixedLedger[d];
+          }
+        });
+        changed = true;
+      }
+
+      if (targetStore.config.autoTransferFixed === false) return changed;
+
       const enabledFixed = (targetStore.config.fixedItems || []).filter(i => i.enabled !== false && Number(i.amount) > 0);
       const fixedMonthly = enabledFixed.reduce((s, i) => s + (Number(i.amount) || 0), 0);
       const fixedDaily = Math.round((fixedMonthly / 30) * 100) / 100;
-      if (fixedDaily <= 0) return false;
+      if (fixedDaily <= 0) return changed;
 
       const now = new Date();
-      const mStart = monthStartStr(now);
       const minLookback = new Date(now);
       minLookback.setDate(minLookback.getDate() - 90);
       const minLookbackStr = todayStr(minLookback);
 
-      let startStr = mStart;
-      if (targetStore.lastAutoFixedDate && targetStore.lastAutoFixedDate < startStr) {
-        startStr = targetStore.lastAutoFixedDate < minLookbackStr ? minLookbackStr : targetStore.lastAutoFixedDate;
-      }
+      let startStr = targetStore.config.trackingStartDate || today;
+      if (startStr < minLookbackStr) startStr = minLookbackStr;
+      if (startStr > today) startStr = today;
 
       const snapshot = {
         amount: fixedDaily,
@@ -2562,7 +2610,6 @@
         settledAt: now.toISOString()
       };
 
-      let changed = false;
       const dates = enumerateDates(startStr, today);
       dates.forEach(dStr => {
         if (dStr === today) {
@@ -2582,6 +2629,102 @@
         changed = true;
       }
       return changed;
+    }
+
+    function getEarliestRecordedDate(s = store) {
+      const today = todayStr();
+      const cands = [today];
+      if (s && s.config && s.config.trackingStartDate) cands.push(s.config.trackingStartDate);
+      Object.keys((s && s.dailyFixedLedger) || {}).forEach(d => cands.push(d));
+      Object.keys((s && s.dayStatus) || {}).forEach(d => cands.push(d));
+      ((s && s.transactions) || []).forEach(t => { if (t.date) cands.push(t.date); });
+      return cands.sort()[0] || today;
+    }
+
+    function isRecordedDate(dateStr, s = store) {
+      const today = todayStr();
+      if (dateStr > today) return false;
+      if (dateStr === today) return true;
+      if (s && s.dailyFixedLedger && s.dailyFixedLedger[dateStr]) return true;
+      if (s && s.dayStatus && s.dayStatus[dateStr]) return true;
+      if (s && Array.isArray(s.transactions) && s.transactions.some(t => t.date === dateStr)) return true;
+      if (s && s.config && s.config.trackingStartDate && dateStr >= s.config.trackingStartDate && dateStr <= today) return true;
+      return false;
+    }
+
+    function computeRangeStats(startStr, endStr, liveTodayBase = null) {
+      const m = getScheduleMetrics(store.config);
+      const today = todayStr();
+      const allDates = enumerateDates(startStr, endStr);
+      const txs = (store.transactions || []).filter(t => t.date >= startStr && t.date <= endStr);
+
+      let workCount = 0, paidLeaveCount = 0, restCount = 0, unpaidLeaveCount = 0, unrecordedCount = 0;
+      let estBaseInc = 0, estFixedCost = 0, loanFixedCost = 0;
+      allDates.forEach(d => {
+        if (!isRecordedDate(d, store)) {
+          unrecordedCount++;
+          return;
+        }
+        const st = getDayStatus(d, store.config, store.dayStatus);
+        if (d === today && liveTodayBase !== null) {
+          if (st === 'work') workCount++;
+          else if (st === 'paid_leave') paidLeaveCount++;
+          else if (st === 'unpaid_leave') unpaidLeaveCount++;
+          else restCount++;
+          estBaseInc += liveTodayBase;
+        } else {
+          if (st === 'work') { workCount++; estBaseInc += m.dayPay; }
+          else if (st === 'paid_leave') { paidLeaveCount++; estBaseInc += m.dayPay; }
+          else if (st === 'unpaid_leave') { unpaidLeaveCount++; }
+          else { restCount++; }
+        }
+        const fixedRec = getDayFixedRecord(d, m);
+        estFixedCost += fixedRec.amount;
+        if (fixedRec.items && fixedRec.items.length) {
+          fixedRec.items.forEach(it => {
+            if (it.category === '贷款还款' || (it.name && it.name.includes('贷'))) {
+              loanFixedCost += Number(it.daily) || 0;
+            }
+          });
+        }
+      });
+
+      const recordedDays = workCount + paidLeaveCount + restCount + unpaidLeaveCount;
+      const realExp = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+      const extraInc = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
+      const loanTxExp = txs.filter(t => t.type === 'expense' && t.category === '💳 贷款还款').reduce((s, t) => s + Number(t.amount), 0);
+      const tempSubExp = txs.filter(t => t.type === 'expense' && t.category === '🎫 会员/订阅').reduce((s, t) => s + Number(t.amount), 0);
+      const fixedSubPart = store.config.autoTransferFixed === false ? 0 : (m.fixedSubMonthly / 30) * recordedDays;
+      const totalSub = tempSubExp + fixedSubPart;
+      const totalLoan = loanFixedCost + loanTxExp;
+      const totalInc = estBaseInc + extraInc;
+      const totalCost = estFixedCost + realExp;
+      const net = totalInc - totalCost;
+      return {
+        m, allDates, totalDays: Math.max(1, allDates.length), recordedDays, unrecordedCount,
+        workCount, paidLeaveCount, restCount, unpaidLeaveCount,
+        txs, estBaseInc, extraInc, totalInc, estFixedCost, realExp, totalCost, net, totalSub, totalLoan
+      };
+    }
+
+    function renderEarnedRangeCard(liveTodayBase = null) {
+      const startEl = document.getElementById('earnStart');
+      const endEl = document.getElementById('earnEnd');
+      if (!startEl || !endEl || !store) return;
+      const today = todayStr();
+      let s = startEl.value || getEarliestRecordedDate(store);
+      let e = endEl.value || today;
+      if (s > e) { const tmp = s; s = e; e = tmp; }
+      const st = computeRangeStats(s, e, liveTodayBase);
+      document.getElementById('earnTotalInc').textContent = `¥${st.totalInc.toFixed(2)}`;
+      document.getElementById('earnTotalCost').textContent = `-¥${st.totalCost.toFixed(2)}`;
+      const netEl = document.getElementById('earnNet');
+      netEl.textContent = `${st.net >= 0 ? '+' : '-'}¥${Math.abs(st.net).toFixed(2)}`;
+      netEl.style.color = st.net >= 0 ? 'var(--primary)' : 'var(--danger)';
+      const loanPart = st.totalLoan > 0 ? ` ｜ 含贷款支出 ¥${st.totalLoan.toFixed(2)}` : '';
+      const unrecPart = st.unrecordedCount > 0 ? ` ｜ 未记录 ${st.unrecordedCount} 天（不计营收）` : '';
+      document.getElementById('earnMetaLine').textContent =
+        `区间 ${s} ~ ${e}：已记录 ${st.recordedDays} 天（上班 ${st.workCount} · 年假 ${st.paidLeaveCount} · 休息 ${st.restCount} · 事假 ${st.unpaidLeaveCount}）${unrecPart}${loanPart}`;
     }
 
     function getDayFixedRecord(dateStr, m) {
@@ -3020,9 +3163,10 @@
       beFill.style.width = `${beRatio.toFixed(1)}%`;
       beFill.classList.toggle('warn', net < 0);
       document.getElementById('breakevenLabel').textContent = net >= 0
-        ? `🎉 今日已回本！覆盖自然日固定分摊(¥${m.fixedDaily.toFixed(1)})和真实花销(¥${todayExp.toFixed(1)})`
+        ? `🎉 今日已回本！覆盖自然日固定分摊(¥${todayFixedAmt.toFixed(1)})和真实花销(¥${todayExp.toFixed(1)})`
         : `🏠 回本进度：还差 ¥${Math.abs(net).toFixed(2)} 覆盖今日自然日固定分摊与真实花销`;
       document.getElementById('breakevenRight').textContent = `${beRatio.toFixed(1)}%`;
+      renderEarnedRangeCard(baseEarned + overtimeEarned);
     }
 
     function renderHistory() {
@@ -3122,49 +3266,28 @@
     }
 
     function renderAnalytics() {
-      const m = getScheduleMetrics(store.config);
       const today = todayStr();
       const startEl = document.getElementById('rangeStart');
       const endEl = document.getElementById('rangeEnd');
-      let startStr = startEl.value || monthStartStr();
+      let startStr = startEl.value || getEarliestRecordedDate(store);
       let endStr = endEl.value || today;
       if (startStr > endStr) {
         const tmp = startStr; startStr = endStr; endStr = tmp;
         startEl.value = startStr; endEl.value = endStr;
       }
 
-      const allDates = enumerateDates(startStr, endStr);
-      const totalDays = Math.max(1, allDates.length);
-      const txs = (store.transactions || []).filter(t => t.date >= startStr && t.date <= endStr);
-
-      let workCount = 0, paidLeaveCount = 0, restCount = 0, unpaidLeaveCount = 0;
-      let estBaseInc = 0;
-      let estFixedCost = 0;
-      allDates.forEach(d => {
-        const st = getDayStatus(d, store.config, store.dayStatus);
-        if (st === 'work') { workCount++; estBaseInc += m.dayPay; }
-        else if (st === 'paid_leave') { paidLeaveCount++; estBaseInc += m.dayPay; }
-        else if (st === 'unpaid_leave') { unpaidLeaveCount++; }
-        else { restCount++; }
-        estFixedCost += getDayFixedRecord(d, m).amount;
-      });
-
-      const realExp = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
-      const extraInc = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
-      const tempSubExp = txs.filter(t => t.type === 'expense' && t.category === '🎫 会员/订阅').reduce((s, t) => s + Number(t.amount), 0);
-      const fixedSubPart = store.config.autoTransferFixed === false ? 0 : (m.fixedSubMonthly / 30) * totalDays;
-      const totalSub = tempSubExp + fixedSubPart;
-      const totalInc = estBaseInc + extraInc;
-      const totalCost = estFixedCost + realExp;
-      const net = totalInc - totalCost;
+      const stats = computeRangeStats(startStr, endStr, null);
+      const { m, allDates, totalDays, recordedDays, unrecordedCount, workCount, paidLeaveCount, restCount, unpaidLeaveCount, txs, estBaseInc, extraInc, totalInc, estFixedCost, realExp, totalCost, net, totalSub, totalLoan } = stats;
 
       const attTag = document.getElementById('rangeAttendanceTag');
       if (attTag) {
         const paidDaysCount = workCount + paidLeaveCount;
+        const unrecText = unrecordedCount > 0 ? ` · 未记录 ${unrecordedCount} 天（不计营收）` : '';
+        const loanText = totalLoan > 0 ? ` ｜ 贷款支出 ¥${totalLoan.toFixed(2)}` : '';
         const taxSummary = m.taxInfo.isTaxCalc
           ? ` ｜ 区间代扣个税 ¥${((m.taxInfo.monthlyTax / m.days) * paidDaysCount).toFixed(2)} · 五险一金 ¥${((m.taxInfo.socialHousingPersonal / m.days) * paidDaysCount).toFixed(2)}（已从税前扣除）`
           : '';
-        attTag.textContent = `共 ${totalDays} 天：上班 ${workCount} 天 · 带薪年假 ${paidLeaveCount} 天 · 休息 ${restCount} 天 · 无薪事假 ${unpaidLeaveCount} 天${taxSummary}`;
+        attTag.textContent = `已记录 ${recordedDays} 天（上班 ${workCount} · 年假 ${paidLeaveCount} · 休息 ${restCount} · 事假 ${unpaidLeaveCount}）${unrecText}${loanText}${taxSummary}`;
       }
 
       document.getElementById('anaTotalInc').textContent = `¥${totalInc.toFixed(0)}`;
@@ -4023,6 +4146,29 @@
     });
     window.addEventListener('resize', resizeCanvas);
 
+    function setEarnPreset(preset) {
+      const now = new Date();
+      const endStr = todayStr(now);
+      let startStr = getEarliestRecordedDate(store);
+      if (preset === 'mtd') startStr = monthStartStr(now);
+      else if (preset === '7') { const d = new Date(now); d.setDate(d.getDate() - 6); startStr = todayStr(d); }
+      else if (preset === '30') { const d = new Date(now); d.setDate(d.getDate() - 29); startStr = todayStr(d); }
+      if (preset !== 'custom') {
+        document.getElementById('earnStart').value = startStr;
+        document.getElementById('earnEnd').value = endStr;
+      }
+      document.querySelectorAll('#earnPresetBar .switch-pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.epreset === preset);
+      });
+      renderTodayTick();
+    }
+    document.querySelectorAll('#earnPresetBar .switch-pill').forEach(btn => {
+      btn.addEventListener('click', () => setEarnPreset(btn.dataset.epreset || 'recorded'));
+    });
+    ['earnStart', 'earnEnd'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => setEarnPreset('custom'));
+    });
+
     (async () => {
       const initToday = todayStr();
       document.getElementById('histDate').value = initToday;
@@ -4058,8 +4204,10 @@
             salaryMin: 18000, salaryMax: 22000, workStart: '09:00', lunchStart: '12:00', lunchEnd: '13:30', workEnd: '18:30', workDays: 21.75,
             workWeekdays: [1, 2, 3, 4, 5],
             autoTransferFixed: true,
+            trackingStartDate: today,
             fixedItems: [
               { id: 'fix_rent', name: '房租 / 房贷', category: '房租房贷', amount: 3500, enabled: true },
+              { id: 'fix_loan', name: '贷款还款（房贷/车贷/分期）', category: '贷款还款', amount: 0, enabled: true },
               { id: 'fix_util', name: '水电燃气宽带', category: '居家账单', amount: 500, enabled: true },
               { id: 'fix_sub', name: '长期自动续费会员', category: '长期订阅', amount: 68, enabled: true }
             ],
@@ -4083,6 +4231,10 @@
         };
         ensureAutoFixedLedger(store);
       }
+      const earliestRec = getEarliestRecordedDate(store);
+      document.getElementById('earnStart').value = earliestRec;
+      document.getElementById('earnEnd').value = initToday;
+      document.getElementById('rangeStart').value = earliestRec;
       renderTodayTick();
       renderTodayTxList();
       syncSettingsUI();
