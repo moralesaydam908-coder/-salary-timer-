@@ -49,7 +49,8 @@ const DEFAULT_STORE = {
     workWeekdays: [1, 2, 3, 4, 5], // 0=周日, 1=周一 ... 6=周六（默认双休）
     autoTransferFixed: true, // 每日自动转入固定支出成本（仅从记录起始日起自动补录）
     trackingStartDate: '', // 开始记录日期，早于此日且无手动记录的日期不计营收与固定支出
-    targetMonthlySave: 5000 // 目标每月存钱金额（用于花销分析安全日均浮动额度反推）
+    targetMonthlySave: 5000, // 目标每月存钱金额（用于花销分析安全日均浮动额度反推）
+    savedBalance: 0 // 当前已有存款底仓（元），与已记录净盈利合并显示累计已存金额
   },
   session: {
     date: '',
@@ -129,24 +130,27 @@ function ensureAutoFixedLedger(store) {
     settledAt: now.toISOString()
   };
 
+  // 收集所有已记录的日期（trackingStartDate~today + 已有固定账本/流水/出勤记录的日期），统一同步最新固定支出（含新增贷款）
+  const targetDates = new Set();
   const cur = parseLocalDate(startStr);
   const end = parseLocalDate(today);
   let guard = 0;
   while (cur <= end && guard < 120) {
-    const dStr = formatLocalDate(cur);
-    if (dStr === today) {
-      const prev = store.dailyFixedLedger[dStr];
-      if (!prev || prev.amount !== snapshot.amount || JSON.stringify(prev.items) !== JSON.stringify(snapshot.items)) {
-        store.dailyFixedLedger[dStr] = snapshot;
-        changed = true;
-      }
-    } else if (!store.dailyFixedLedger[dStr]) {
-      store.dailyFixedLedger[dStr] = { ...snapshot };
-      changed = true;
-    }
+    targetDates.add(formatLocalDate(cur));
     cur.setDate(cur.getDate() + 1);
     guard++;
   }
+  Object.keys(store.dailyFixedLedger || {}).forEach(d => { if (d <= today) targetDates.add(d); });
+  (store.transactions || []).forEach(t => { if (t.date && t.date <= today) targetDates.add(t.date); });
+  Object.keys(store.dayStatus || {}).forEach(d => { if (d <= today) targetDates.add(d); });
+
+  targetDates.forEach(dStr => {
+    const prev = store.dailyFixedLedger[dStr];
+    if (!prev || prev.amount !== snapshot.amount || JSON.stringify(prev.items) !== JSON.stringify(snapshot.items)) {
+      store.dailyFixedLedger[dStr] = { ...snapshot };
+      changed = true;
+    }
+  });
 
   if (store.lastAutoFixedDate !== today) {
     store.lastAutoFixedDate = today;

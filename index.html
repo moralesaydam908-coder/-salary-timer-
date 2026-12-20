@@ -1938,6 +1938,25 @@
           </div>
         </div>
         <div class="big-sub" id="bigSub">点击上方按钮开始核对今日时间</div>
+        <!-- 当天收支情况一览（含每日存钱目标对比） -->
+        <div id="todaySummaryGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:12px;">
+          <div style="padding:8px 10px;border-radius:10px;background:var(--card-soft);">
+            <div style="color:var(--muted);font-size:11px;">今日总收入（本职+额外）</div>
+            <div id="tsInc" style="font-weight:800;color:var(--primary);margin-top:2px;font-variant-numeric:tabular-nums;">¥0.00</div>
+          </div>
+          <div style="padding:8px 10px;border-radius:10px;background:var(--card-soft);">
+            <div style="color:var(--muted);font-size:11px;">今日固定均摊（含贷款）</div>
+            <div id="tsFixed" style="font-weight:800;color:#1d4ed8;margin-top:2px;font-variant-numeric:tabular-nums;">-¥0.00</div>
+          </div>
+          <div style="padding:8px 10px;border-radius:10px;background:var(--card-soft);">
+            <div style="color:var(--muted);font-size:11px;">今日浮动花销</div>
+            <div id="tsVar" style="font-weight:800;color:#b45309;margin-top:2px;font-variant-numeric:tabular-nums;">-¥0.00</div>
+          </div>
+          <div style="padding:8px 10px;border-radius:10px;background:var(--card-soft);">
+            <div style="color:var(--muted);font-size:11px;">今日结余 vs 日存目标</div>
+            <div id="tsSaveStatus" style="font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;">¥0.00</div>
+          </div>
+        </div>
       </div>
 
       <!-- 截至目前挣了多少钱（可选时间段实时计算，自动排除未记录日期） -->
@@ -2150,12 +2169,45 @@
           <div id="anaFixedBar" style="height:100%;background:#3b82f6;width:50%;transition:width .25s;"></div>
           <div id="anaVarBar" style="height:100%;background:#f59e0b;width:50%;transition:width .25s;"></div>
         </div>
-        <div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--card-soft);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:12px;">
+        <div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--card-soft);font-size:12px;">
           <div id="anaBudgetForecast" style="line-height:1.6;">正在测算月度支出与存钱空间...</div>
-          <div style="display:flex;align-items:center;gap:6px;white-space:nowrap;">
-            <span style="color:var(--muted);font-weight:600;">🎯 目标每月存钱(元)：</span>
-            <input type="number" id="targetMonthlySave" min="0" step="500" style="width:96px;padding:5px 8px;font-size:12px;" value="5000" />
+        </div>
+      </div>
+
+      <!-- 已存金额、每月固定未花预算与智能建议卡片 -->
+      <div class="card" style="padding:16px 18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h3 style="font-size:14px;margin:0;">🏦 已存金额、固定未花空间与智能建议</h3>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;">
+            <label style="display:inline-flex;align-items:center;gap:5px;margin:0;color:var(--muted);font-weight:600;">
+              已有存款底仓(元)：
+              <input type="number" id="inputSavedBalance" min="0" step="500" style="width:104px;padding:5px 8px;font-size:12px;" value="0" />
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:5px;margin:0;color:var(--muted);font-weight:600;">
+              🎯 每月目标存钱(元)：
+              <input type="number" id="targetMonthlySave" min="0" step="500" style="width:96px;padding:5px 8px;font-size:12px;" value="5000" />
+            </label>
           </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
+          <div style="padding:12px 14px;border-radius:12px;background:var(--primary-soft);border:1px solid var(--border);">
+            <div style="font-size:11.5px;color:var(--muted);">💰 当前累计已存金额（底仓 + 累计净结余）</div>
+            <div id="saveTotalNow" style="font-size:20px;font-weight:800;color:var(--primary);margin-top:4px;font-variant-numeric:tabular-nums;">¥0.00</div>
+            <div id="saveTotalSub" style="font-size:11.5px;color:var(--muted);margin-top:3px;">底仓 ¥0 + 已记录净结余 ¥0</div>
+          </div>
+          <div style="padding:12px 14px;border-radius:12px;background:var(--card-soft);border:1px solid var(--border);">
+            <div style="font-size:11.5px;color:var(--muted);">🧾 每月固定未花余额（扣完固定与贷款）</div>
+            <div id="saveDisposable" style="font-size:20px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;">¥0.00</div>
+            <div id="saveDisposableSub" style="font-size:11.5px;color:var(--muted);margin-top:3px;">扣完目标存钱后可花浮动 ¥0/月</div>
+          </div>
+          <div style="padding:12px 14px;border-radius:12px;background:var(--card-soft);border:1px solid var(--border);">
+            <div style="font-size:11.5px;color:var(--muted);">📊 本月剩余未花浮动额度</div>
+            <div id="saveLeftVar" style="font-size:20px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;">¥0.00</div>
+            <div id="saveLeftVarSub" style="font-size:11.5px;color:var(--muted);margin-top:3px;">本月已花浮动 ¥0</div>
+          </div>
+        </div>
+        <div id="saveAdviceList" style="margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(59,130,246,0.06);border:1px dashed rgba(59,130,246,0.3);font-size:12px;line-height:1.7;">
+          正在生成个性化存钱与支出建议...
         </div>
       </div>
 
@@ -2649,15 +2701,15 @@
         settledAt: now.toISOString()
       };
 
-      const dates = enumerateDates(startStr, today);
-      dates.forEach(dStr => {
-        if (dStr === today) {
-          const prev = targetStore.dailyFixedLedger[dStr];
-          if (forceTodaySync || !prev || prev.amount !== snapshot.amount || JSON.stringify(prev.items) !== JSON.stringify(snapshot.items)) {
-            targetStore.dailyFixedLedger[dStr] = { ...snapshot };
-            changed = true;
-          }
-        } else if (!targetStore.dailyFixedLedger[dStr]) {
+      // 统一同步到全部已记录日期（trackingStartDate~today + 已有固定账本/流水/出勤记录的日期），确保新增贷款/改房租全部均摊同步
+      const targetDates = new Set(enumerateDates(startStr, today));
+      Object.keys(targetStore.dailyFixedLedger || {}).forEach(d => { if (d <= today) targetDates.add(d); });
+      (targetStore.transactions || []).forEach(t => { if (t.date && t.date <= today) targetDates.add(t.date); });
+      Object.keys(targetStore.dayStatus || {}).forEach(d => { if (d <= today) targetDates.add(d); });
+
+      targetDates.forEach(dStr => {
+        const prev = targetStore.dailyFixedLedger[dStr];
+        if (forceTodaySync || !prev || prev.amount !== snapshot.amount || JSON.stringify(prev.items) !== JSON.stringify(snapshot.items)) {
           targetStore.dailyFixedLedger[dStr] = { ...snapshot };
           changed = true;
         }
@@ -3205,6 +3257,19 @@
         ? `🎉 今日已回本！覆盖自然日固定分摊(¥${todayFixedAmt.toFixed(1)})和真实花销(¥${todayExp.toFixed(1)})`
         : `🏠 回本进度：还差 ¥${Math.abs(net).toFixed(2)} 覆盖今日自然日固定分摊与真实花销`;
       document.getElementById('breakevenRight').textContent = `${beRatio.toFixed(1)}%`;
+      const dailySaveGoal = Math.max(0, Number(c.targetMonthlySave ?? 5000) || 0) / 30;
+      const tsIncEl = document.getElementById('tsInc');
+      if (tsIncEl) {
+        tsIncEl.textContent = `+¥${totalIncome.toFixed(2)}`;
+        document.getElementById('tsFixed').textContent = `-¥${todayFixedAmt.toFixed(2)}`;
+        document.getElementById('tsVar').textContent = `-¥${todayExp.toFixed(2)}`;
+        const tsSaveEl = document.getElementById('tsSaveStatus');
+        const diffGoal = net - dailySaveGoal;
+        tsSaveEl.textContent = diffGoal >= 0
+          ? `${net >= 0 ? '+' : '-'}¥${Math.abs(net).toFixed(2)}（✅超日存目标）`
+          : `${net >= 0 ? '+' : '-'}¥${Math.abs(net).toFixed(2)}（差¥${Math.abs(diffGoal).toFixed(1)}）`;
+        tsSaveEl.style.color = diffGoal >= 0 ? 'var(--primary)' : (net >= 0 ? 'var(--warn)' : 'var(--danger)');
+      }
       renderEarnedRangeCard(baseEarned + overtimeEarned);
     }
 
@@ -3369,6 +3434,51 @@
         `💡 按当前节奏推算：30 天预计总支出 <strong>¥${projMonthlyCost.toFixed(0)}</strong>（固定 ¥${m.fixedMonthly.toFixed(0)} + 浮动 ¥${(avgVarDaily * 30).toFixed(0)}），` +
         `对比税后月薪 ¥${m.taxInfo.netMonthly.toFixed(0)} 预计月净攒 <strong style="color:${projMonthlyNet >= 0 ? 'var(--primary)' : 'var(--danger)'}">${projMonthlyNet >= 0 ? '+' : '-'}¥${Math.abs(projMonthlyNet).toFixed(0)}</strong>（存钱率 ${saveRate.toFixed(0)}%）。<br/>` +
         `🎯 按目标每月存 ¥${targetSave.toLocaleString()} 核算：${varStatusText}`;
+
+      // 已存金额、每月固定未花空间与个性化建议
+      const savedBaseEl = document.getElementById('inputSavedBalance');
+      const savedBase = Math.max(0, Number(store.config.savedBalance ?? 0) || 0);
+      if (savedBaseEl && Number(savedBaseEl.value) !== savedBase) savedBaseEl.value = savedBase;
+      const allRecStart = getEarliestRecordedDate(store);
+      const allRecStats = computeRangeStats(allRecStart, today, null);
+      const totalSavedNow = savedBase + allRecStats.net;
+      const monthlyDisposable = m.taxInfo.netMonthly - m.fixedMonthly;
+      const monthlyVarBudget = monthlyDisposable - targetSave;
+      const mtdVarSpent = (store.transactions || []).filter(t => t.type === 'expense' && t.date >= monthStartStr() && t.date <= today).reduce((s, t) => s + Number(t.amount), 0);
+      const mtdLeftVar = monthlyVarBudget - mtdVarSpent;
+
+      const saveTotalEl = document.getElementById('saveTotalNow');
+      saveTotalEl.textContent = `${totalSavedNow >= 0 ? '' : '-'}¥${Math.abs(totalSavedNow).toFixed(2)}`;
+      saveTotalEl.style.color = totalSavedNow >= 0 ? 'var(--primary)' : 'var(--danger)';
+      document.getElementById('saveTotalSub').textContent = `底仓 ¥${savedBase.toLocaleString()} ${allRecStats.net >= 0 ? '+' : '-'} 全部已记录净结余 ¥${Math.abs(allRecStats.net).toFixed(2)}`;
+      document.getElementById('saveDisposable').textContent = `${monthlyDisposable >= 0 ? '' : '-'}¥${Math.abs(monthlyDisposable).toFixed(0)}/月`;
+      document.getElementById('saveDisposableSub').textContent = `税后月薪 ¥${m.taxInfo.netMonthly.toFixed(0)} − 月固定(含贷款) ¥${m.fixedMonthly.toFixed(0)}`;
+      const leftVarEl = document.getElementById('saveLeftVar');
+      leftVarEl.textContent = `${mtdLeftVar >= 0 ? '' : '-'}¥${Math.abs(mtdLeftVar).toFixed(0)}`;
+      leftVarEl.style.color = mtdLeftVar >= 0 ? 'var(--primary)' : 'var(--danger)';
+      document.getElementById('saveLeftVarSub').textContent = `本月浮动预算 ¥${Math.max(0, monthlyVarBudget).toFixed(0)} · 已花 ¥${mtdVarSpent.toFixed(0)}`;
+
+      const advices = [];
+      const fixedRatio = m.taxInfo.netMonthly > 0 ? (m.fixedMonthly / m.taxInfo.netMonthly) * 100 : 0;
+      if (fixedRatio > 50) {
+        advices.push(`⚠️ <strong>刚性固定偏高</strong>：每月固定支出（含贷款）占税后月薪的 <strong>${fixedRatio.toFixed(0)}%</strong>（建议控制在 50% 以内），建议优先核查长期自动续费订阅或高息分期贷款。`);
+      } else {
+        advices.push(`✅ <strong>固定负担健康</strong>：每月固定支出占税后月薪 <strong>${fixedRatio.toFixed(0)}%</strong>，扣完固定与贷款后每月还有 <strong>¥${monthlyDisposable.toFixed(0)}</strong> 自由支配空间。`);
+      }
+      if (safeVarDaily < 0) {
+        advices.push(`📌 <strong>存钱目标建议调整</strong>：当前月固定已占 ¥${m.fixedMonthly.toFixed(0)}，建议把月存目标调整至 <strong>¥${Math.max(0, Math.floor(monthlyDisposable * 0.6 / 100) * 100).toLocaleString()}</strong> 左右更可持续。`);
+      } else if (avgVarDaily > safeVarDaily) {
+        advices.push(`✂️ <strong>每日控费建议</strong>：目前日均浮动 ¥${avgVarDaily.toFixed(1)}，比安全线（¥${safeVarDaily.toFixed(1)}/天）高出 <strong>¥${(avgVarDaily - safeVarDaily).toFixed(1)}/天</strong>，月底将少存约 ¥${((avgVarDaily - safeVarDaily) * 30).toFixed(0)}。`);
+      } else {
+        advices.push(`🎉 <strong>节奏很稳</strong>：当前日均浮动比目标安全线还省 <strong>¥${(safeVarDaily - avgVarDaily).toFixed(1)}/天</strong>，按此节奏月底有望多攒约 ¥${((safeVarDaily - avgVarDaily) * 30).toFixed(0)}。`);
+      }
+      const emergencyTarget = m.fixedMonthly * 3;
+      if (totalSavedNow < emergencyTarget && emergencyTarget > 0) {
+        advices.push(`🛡️ <strong>应急备用金建议</strong>：建议先攒够 3 个月刚性支出（约 <strong>¥${emergencyTarget.toFixed(0)}</strong>）作为安全垫，距离该目标还差 <strong>¥${(emergencyTarget - totalSavedNow).toFixed(0)}</strong>。`);
+      } else if (emergencyTarget > 0) {
+        advices.push(`💎 <strong>安全垫已达标</strong>：当前已存金额已覆盖 3 个月以上刚性支出（¥${emergencyTarget.toFixed(0)}），超出部分可考虑放入稳健理财或提前还高息贷款。`);
+      }
+      document.getElementById('saveAdviceList').innerHTML = advices.map(a => `<div>${a}</div>`).join('');
 
       const expMap = {};
       const incMap = {};
@@ -3760,6 +3870,12 @@
     });
     document.getElementById('targetMonthlySave').addEventListener('change', async (e) => {
       store.config.targetMonthlySave = Math.max(0, Number(e.target.value) || 0);
+      await persist();
+      renderAnalytics();
+      renderTodayTick();
+    });
+    document.getElementById('inputSavedBalance').addEventListener('change', async (e) => {
+      store.config.savedBalance = Math.max(0, Number(e.target.value) || 0);
       await persist();
       renderAnalytics();
     });
