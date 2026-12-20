@@ -1261,12 +1261,11 @@
     }
     .tx-del:hover { color: var(--danger); }
 
-    /* 每日自动转入固定支出小蓝框 */
+    /* 每日自动转入固定支出 + 个税代扣小蓝框 */
     .auto-fixed-box {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      gap: 8px;
       padding: 10px 13px;
       border-radius: 12px;
       background: rgba(59, 130, 246, 0.08);
@@ -1277,6 +1276,26 @@
     [data-style="scifi"] .auto-fixed-box {
       background: rgba(56, 189, 248, 0.12);
       border-color: rgba(56, 189, 248, 0.42);
+    }
+    .auto-fixed-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .auto-fixed-tax-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(59, 130, 246, 0.28);
+      font-size: 11.5px;
+      color: #2563eb;
+    }
+    [data-style="scifi"] .auto-fixed-tax-row {
+      border-top-color: rgba(56, 189, 248, 0.32);
+      color: #7dd3fc;
     }
     .auto-fixed-left {
       display: flex;
@@ -2248,6 +2267,42 @@
               </div>
             </div>
           </div>
+
+          <!-- 按实缴个税 / 五险一金一键反推基数与税前月薪 -->
+          <div style="margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(59,130,246,0.06);border:1px dashed rgba(59,130,246,0.35);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <strong style="font-size:12.5px;color:#1d4ed8;">🔄 不知道基数？按工资条实际扣款一键反推基数与税前月薪</strong>
+              <span style="font-size:11px;color:var(--muted);">只填你知道的 1~3 项即可（例如只填公积金扣款或实缴个税）</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;">
+              <div class="field">
+                <label style="font-size:11.5px;">每月个人公积金扣款（元）</label>
+                <input type="number" id="revHousingPaid" min="0" step="10" placeholder="如 1800（按上方比例反推基数）" />
+              </div>
+              <div class="field">
+                <label style="font-size:11.5px;display:flex;justify-content:space-between;gap:4px;">
+                  <span>每月个人社保扣款（元）</span>
+                  <select id="revSocialType" style="width:auto;padding:1px 4px;font-size:10.5px;border-radius:6px;">
+                    <option value="pension">仅养老</option>
+                    <option value="all">五险合计</option>
+                  </select>
+                </label>
+                <input type="number" id="revSocialPaid" min="0" step="10" placeholder="如养老 1200 或五险合计" />
+              </div>
+              <div class="field">
+                <label style="font-size:11.5px;">每月实缴个税（元/月均）</label>
+                <input type="number" id="revTaxPaid" min="0" step="10" placeholder="如 496（按7级税率反推税前）" />
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <button class="btn-ghost" type="button" id="btnReversePreview" style="padding:6px 12px;font-size:12px;">🔍 试算反推结果</button>
+              <button class="btn-primary" type="button" id="btnReverseApply" style="padding:6px 14px;font-size:12px;">✅ 一键回填到上方设置</button>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);cursor:pointer;margin:0;">
+                <input type="checkbox" id="revApplySalary" checked style="width:14px;height:14px;" /> 填了个税时同步回填反推税前月薪
+              </label>
+            </div>
+            <div id="revResultBox" style="margin-top:8px;font-size:12px;color:#1d4ed8;display:none;line-height:1.55;"></div>
+          </div>
         </div>
 
         <div class="insight-box" id="taxPreviewBox" style="margin-top:12px;font-size:12px;">
@@ -2552,24 +2607,92 @@
       };
     }
 
-    function renderAutoFixedBoxHtml(dateStr, rec, isToday) {
-      if (!rec || !rec.amount || rec.amount <= 0) return '';
-      const detailText = (rec.items && rec.items.length)
-        ? rec.items.map(i => `${i.name} ¥${Number(i.daily).toFixed(2)}`).join(' · ')
-        : `月固定 ¥${Number(rec.monthlyTotal || 0).toLocaleString()} ÷ 30 自然日`;
+    function invertMonthlyTax(monthlyTax) {
+      const t = Math.max(0, Number(monthlyTax) || 0);
+      if (t <= 0) return 0;
+      const brackets = [
+        { maxTax: 90, rate: 0.03, quick: 0 },
+        { maxTax: 990, rate: 0.10, quick: 210 },
+        { maxTax: 3590, rate: 0.20, quick: 1410 },
+        { maxTax: 6090, rate: 0.25, quick: 2660 },
+        { maxTax: 12090, rate: 0.30, quick: 4410 },
+        { maxTax: 20840, rate: 0.35, quick: 7160 },
+        { maxTax: Infinity, rate: 0.45, quick: 15160 }
+      ];
+      for (const b of brackets) {
+        if (t <= b.maxTax) return (t + b.quick) / b.rate;
+      }
+      return 0;
+    }
+
+    function computeReverseFromPaid(c, housingPaid, socialPaid, socialType, taxPaid) {
+      const pensionRate = (Number(c.pensionRate) || 8) / 100;
+      const medicalRate = (Number(c.medicalRate) || 2) / 100;
+      const unemploymentRate = (Number(c.unemploymentRate) || 0.5) / 100;
+      const medicalExtra = Number(c.medicalExtra) || 0;
+      const housingRate = (Number(c.housingRate) || 12) / 100;
+      const specialDed = Math.max(0, Number(c.specialDeduction) || 0);
+
+      const inferredHousingBase = (housingPaid > 0 && housingRate > 0)
+        ? Math.round(housingPaid / housingRate)
+        : null;
+      let inferredSocialBase = null;
+      if (socialPaid > 0) {
+        if (socialType === 'all') {
+          const totalRate = pensionRate + medicalRate + unemploymentRate;
+          if (totalRate > 0) inferredSocialBase = Math.max(0, Math.round((socialPaid - medicalExtra) / totalRate));
+        } else if (pensionRate > 0) {
+          inferredSocialBase = Math.round(socialPaid / pensionRate);
+        }
+      }
+
+      const curGross = ((Number(c.salaryMin) || 0) + (Number(c.salaryMax) || Number(c.salaryMin) || 0)) / 2;
+      const effSocialBase = inferredSocialBase !== null ? inferredSocialBase : (c.customSocialBase ? (Number(c.socialBase) || curGross) : curGross);
+      const effHousingBase = inferredHousingBase !== null ? inferredHousingBase : (c.customHousingBase ? (Number(c.housingBase) || effSocialBase) : effSocialBase);
+      const effSocialDed = effSocialBase * (pensionRate + medicalRate + unemploymentRate) + medicalExtra;
+      const effHousingDed = effHousingBase * housingRate;
+
+      let inferredTaxable = null;
+      let inferredGross = null;
+      if (taxPaid > 0) {
+        inferredTaxable = Math.round(invertMonthlyTax(taxPaid) * 100) / 100;
+        inferredGross = Math.round(inferredTaxable + 5000 + specialDed + effSocialDed + effHousingDed);
+      }
+      return {
+        inferredHousingBase,
+        inferredSocialBase,
+        inferredTaxable,
+        inferredGross,
+        effSocialDed,
+        effHousingDed
+      };
+    }
+
+    function renderAutoFixedBoxHtml(dateStr, rec, isToday, mArg) {
+      const m = mArg || getScheduleMetrics(store.config);
+      const hasFixed = rec && rec.amount > 0;
+      const isTaxCalc = m && m.taxInfo && m.taxInfo.isTaxCalc;
+      if (!hasFixed && !isTaxCalc) return '';
+      const detailText = hasFixed
+        ? ((rec.items && rec.items.length)
+          ? rec.items.map(i => `${i.name} ¥${Number(i.daily).toFixed(2)}`).join(' · ')
+          : `月固定 ¥${Number(rec.monthlyTotal || 0).toLocaleString()} ÷ 30 自然日`)
+        : '未启用月度固定生活支出';
+      const statusKey = getDayStatus(dateStr, store.config, store.dayStatus);
+      const isPaidDay = DAY_STATUS_META[statusKey] && DAY_STATUS_META[statusKey].paid;
+      const dailyTax = isTaxCalc ? (m.taxInfo.monthlyTax / m.days) : 0;
+      const dailySocial = isTaxCalc ? (m.taxInfo.socialPersonal / m.days) : 0;
+      const dailyHousing = isTaxCalc ? (m.taxInfo.housingPersonal / m.days) : 0;
+      const dailyWithholdTotal = dailyTax + dailySocial + dailyHousing;
+      const taxRowHtml = isTaxCalc
+        ? (isPaidDay
+          ? `<div class="auto-fixed-tax-row"><div><strong>🧾 工资代扣</strong>：个税 <strong>-¥${dailyTax.toFixed(2)}</strong> · 社保 -¥${dailySocial.toFixed(2)} · 公积金 -¥${dailyHousing.toFixed(2)}</div><div style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;"><strong>-¥${dailyWithholdTotal.toFixed(2)}</strong><span class="auto-fixed-sub">已从税前扣除，不重复扣减</span></div></div>`
+          : `<div class="auto-fixed-tax-row"><div><strong>🧾 工资代扣</strong>：${isToday ? '今日' : '当日'}无本职薪资，个税 ¥0.00（计薪日均摊：个税 ¥${dailyTax.toFixed(2)} · 五险一金 ¥${(dailySocial + dailyHousing).toFixed(2)}）</div><div style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;"><strong>¥0.00</strong><span class="auto-fixed-sub">非计薪日免扣</span></div></div>`)
+        : '';
       return `
         <div class="auto-fixed-box">
-          <div class="auto-fixed-left">
-            <div class="auto-fixed-title">
-              <span class="auto-fixed-badge">自动转入</span>
-              <span>${isToday ? '今日固定支出成本' : '当日固定支出成本'}</span>
-            </div>
-            <div class="auto-fixed-detail">${detailText}</div>
-          </div>
-          <div class="auto-fixed-amt">
-            -¥${Number(rec.amount).toFixed(2)}
-            <span class="auto-fixed-sub">自然日自动扣转</span>
-          </div>
+          ${hasFixed ? `<div class="auto-fixed-row"><div class="auto-fixed-left"><div class="auto-fixed-title"><span class="auto-fixed-badge">自动转入</span><span>${isToday ? '今日固定支出成本' : '当日固定支出成本'}</span></div><div class="auto-fixed-detail">${detailText}</div></div><div class="auto-fixed-amt">-¥${Number(rec.amount).toFixed(2)}<span class="auto-fixed-sub">自然日自动扣转</span></div></div>` : ''}
+          ${taxRowHtml}
         </div>
       `;
     }
@@ -2658,7 +2781,7 @@
       const today = todayStr();
       const m = getScheduleMetrics(store.config);
       const todayFixedRec = getDayFixedRecord(today, m);
-      const fixedBoxHtml = renderAutoFixedBoxHtml(today, todayFixedRec, true);
+      const fixedBoxHtml = renderAutoFixedBoxHtml(today, todayFixedRec, true, m);
       const list = (store.transactions || []).filter(t => t.date === today).reverse();
       const box = document.getElementById('todayTxList');
       const listHtml = list.length ? list.map(t => `
@@ -2956,7 +3079,7 @@
               </span>
             </div>
             <div class="tx-list" style="margin-top:0;">
-              ${renderAutoFixedBoxHtml(date, dayFixedRec, date === today)}
+              ${renderAutoFixedBoxHtml(date, dayFixedRec, date === today, m)}
               ${items.length ? items.map(t => `
                 <div class="tx-item">
                   <div class="tx-left">
@@ -3037,7 +3160,11 @@
 
       const attTag = document.getElementById('rangeAttendanceTag');
       if (attTag) {
-        attTag.textContent = `共 ${totalDays} 天：上班 ${workCount} 天 · 带薪年假 ${paidLeaveCount} 天 · 休息 ${restCount} 天 · 无薪事假 ${unpaidLeaveCount} 天`;
+        const paidDaysCount = workCount + paidLeaveCount;
+        const taxSummary = m.taxInfo.isTaxCalc
+          ? ` ｜ 区间代扣个税 ¥${((m.taxInfo.monthlyTax / m.days) * paidDaysCount).toFixed(2)} · 五险一金 ¥${((m.taxInfo.socialHousingPersonal / m.days) * paidDaysCount).toFixed(2)}（已从税前扣除）`
+          : '';
+        attTag.textContent = `共 ${totalDays} 天：上班 ${workCount} 天 · 带薪年假 ${paidLeaveCount} 天 · 休息 ${restCount} 天 · 无薪事假 ${unpaidLeaveCount} 天${taxSummary}`;
       }
 
       document.getElementById('anaTotalInc').textContent = `¥${totalInc.toFixed(0)}`;
@@ -3442,6 +3569,53 @@
       else store.dayStatus[today] = val;
       await persist();
       renderTodayTick();
+      renderTodayTxList();
+      if (document.getElementById('tab-history').classList.contains('active')) renderHistory();
+      if (document.getElementById('tab-analytics').classList.contains('active')) renderAnalytics();
+    });
+
+    function runReverseCalc(applyToConfig) {
+      const housingPaid = Math.max(0, Number(document.getElementById('revHousingPaid').value) || 0);
+      const socialPaid = Math.max(0, Number(document.getElementById('revSocialPaid').value) || 0);
+      const socialType = document.getElementById('revSocialType').value;
+      const taxPaid = Math.max(0, Number(document.getElementById('revTaxPaid').value) || 0);
+      const out = document.getElementById('revResultBox');
+      if (housingPaid <= 0 && socialPaid <= 0 && taxPaid <= 0) {
+        out.style.display = 'block';
+        out.textContent = '请至少填写公积金扣款、社保扣款或实缴个税中的任意一项。';
+        return null;
+      }
+      const res = computeReverseFromPaid(store.config, housingPaid, socialPaid, socialType, taxPaid);
+      const parts = [];
+      if (res.inferredSocialBase !== null) parts.push(`反推社保基数：¥${res.inferredSocialBase.toLocaleString()}/月`);
+      if (res.inferredHousingBase !== null) parts.push(`反推公积金基数：¥${res.inferredHousingBase.toLocaleString()}/月`);
+      if (res.inferredGross !== null) parts.push(`反推月应纳税所得额：¥${res.inferredTaxable.toLocaleString()} → 推算税前月薪：约 ¥${res.inferredGross.toLocaleString()}/月`);
+      out.style.display = 'block';
+      out.innerHTML = (applyToConfig ? '✅ 已回填到上方设置：' : '🔍 反推结果：') + parts.join(' ｜ ');
+      return res;
+    }
+
+    document.getElementById('btnReversePreview').addEventListener('click', () => runReverseCalc(false));
+    document.getElementById('btnReverseApply').addEventListener('click', async () => {
+      const res = runReverseCalc(true);
+      if (!res) return;
+      store.config.taxMode = 'gross_to_net';
+      if (res.inferredSocialBase !== null) {
+        store.config.customSocialBase = true;
+        store.config.socialBase = res.inferredSocialBase;
+      }
+      if (res.inferredHousingBase !== null) {
+        store.config.customHousingBase = true;
+        store.config.housingBase = res.inferredHousingBase;
+      }
+      if (res.inferredGross !== null && document.getElementById('revApplySalary').checked) {
+        store.config.salaryMin = res.inferredGross;
+        store.config.salaryMax = res.inferredGross;
+      }
+      await persist();
+      syncSettingsUI();
+      renderTodayTick();
+      renderTodayTxList();
       if (document.getElementById('tab-history').classList.contains('active')) renderHistory();
       if (document.getElementById('tab-analytics').classList.contains('active')) renderAnalytics();
     });
