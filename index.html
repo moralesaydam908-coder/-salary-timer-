@@ -2077,7 +2077,8 @@
         </div>
         <div class="head-actions">
           <div class="switch-pills" id="rangeFilter">
-            <button class="switch-pill active" data-preset="mtd">本月截至目前</button>
+            <button class="switch-pill active" data-preset="recorded">全部已记录</button>
+            <button class="switch-pill" data-preset="mtd">本月截至目前</button>
             <button class="switch-pill" data-preset="7">近 7 天</button>
             <button class="switch-pill" data-preset="30">近 30 天</button>
             <button class="switch-pill" data-preset="custom">自定义区间</button>
@@ -2107,7 +2108,7 @@
           <div class="kpi-val pos" id="anaTotalInc">¥0</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">区间总支出（固定+真实）</div>
+          <div class="kpi-label">区间总支出（固定+浮动）</div>
           <div class="kpi-val neg" id="anaRealExp">¥0</div>
         </div>
         <div class="kpi">
@@ -2117,6 +2118,44 @@
         <div class="kpi">
           <div class="kpi-label">区间截至目前净盈利</div>
           <div class="kpi-val" id="anaNet">¥0</div>
+        </div>
+      </div>
+
+      <!-- 区间固定支出 + 浮动花销 = 总支出 算账拆解看板 -->
+      <div class="card" style="padding:16px 18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h3 style="font-size:14px;margin:0;">🧮 区间支出拆解与算账助手（固定 + 浮动 = 总支出）</h3>
+          <span id="anaSplitPctLabel" style="font-size:12px;color:var(--muted);">固定 0% · 浮动 0%</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:10px;">
+          <div style="padding:12px 14px;border-radius:12px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.28);">
+            <div style="font-size:11.5px;color:#1d4ed8;font-weight:700;">🔵 区间固定支出（含贷款）</div>
+            <div id="anaFixedTotal" style="font-size:19px;font-weight:800;color:#1d4ed8;margin-top:4px;font-variant-numeric:tabular-nums;">-¥0.00</div>
+            <div id="anaFixedDaily" style="font-size:11.5px;color:#3b63a8;margin-top:3px;">日均固定 ¥0.00/天</div>
+          </div>
+          <div style="font-size:18px;font-weight:800;color:var(--muted);text-align:center;">＋</div>
+          <div style="padding:12px 14px;border-radius:12px;background:rgba(245,158,11,0.09);border:1px solid rgba(245,158,11,0.32);">
+            <div style="font-size:11.5px;color:#b45309;font-weight:700;">🟠 区间浮动花销（弹性消费）</div>
+            <div id="anaVarTotal" style="font-size:19px;font-weight:800;color:#b45309;margin-top:4px;font-variant-numeric:tabular-nums;">-¥0.00</div>
+            <div id="anaVarDaily" style="font-size:11.5px;color:#92400e;margin-top:3px;">日均浮动 ¥0.00/天</div>
+          </div>
+          <div style="font-size:18px;font-weight:800;color:var(--muted);text-align:center;">＝</div>
+          <div style="padding:12px 14px;border-radius:12px;background:var(--danger-soft);border:1px solid rgba(225,29,72,0.25);">
+            <div style="font-size:11.5px;color:var(--danger);font-weight:700;">🔴 区间总支出</div>
+            <div id="anaSumCost" style="font-size:19px;font-weight:800;color:var(--danger);margin-top:4px;font-variant-numeric:tabular-nums;">-¥0.00</div>
+            <div id="anaSumDaily" style="font-size:11.5px;color:var(--muted);margin-top:3px;">综合日均 ¥0.00/天</div>
+          </div>
+        </div>
+        <div style="height:8px;border-radius:999px;background:var(--card-soft);overflow:hidden;display:flex;margin-top:12px;">
+          <div id="anaFixedBar" style="height:100%;background:#3b82f6;width:50%;transition:width .25s;"></div>
+          <div id="anaVarBar" style="height:100%;background:#f59e0b;width:50%;transition:width .25s;"></div>
+        </div>
+        <div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--card-soft);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:12px;">
+          <div id="anaBudgetForecast" style="line-height:1.6;">正在测算月度支出与存钱空间...</div>
+          <div style="display:flex;align-items:center;gap:6px;white-space:nowrap;">
+            <span style="color:var(--muted);font-weight:600;">🎯 目标每月存钱(元)：</span>
+            <input type="number" id="targetMonthlySave" min="0" step="500" style="width:96px;padding:5px 8px;font-size:12px;" value="5000" />
+          </div>
         </div>
       </div>
 
@@ -3297,6 +3336,40 @@
       anaNet.textContent = `${net >= 0 ? '+' : '-'}¥${Math.abs(net).toFixed(0)}`;
       anaNet.className = 'kpi-val ' + (net >= 0 ? 'pos' : 'neg');
 
+      const effDays = Math.max(1, recordedDays);
+      const avgFixedDaily = estFixedCost / effDays;
+      const avgVarDaily = realExp / effDays;
+      const avgTotalDaily = totalCost / effDays;
+      const fixedPct = totalCost > 0 ? (estFixedCost / totalCost) * 100 : 0;
+      const varPct = totalCost > 0 ? (realExp / totalCost) * 100 : 0;
+
+      document.getElementById('anaFixedTotal').textContent = `-¥${estFixedCost.toFixed(2)}`;
+      document.getElementById('anaFixedDaily').textContent = `日均固定 ¥${avgFixedDaily.toFixed(2)}/天${totalLoan > 0 ? `（含贷款 ¥${totalLoan.toFixed(0)}）` : ''}`;
+      document.getElementById('anaVarTotal').textContent = `-¥${realExp.toFixed(2)}`;
+      document.getElementById('anaVarDaily').textContent = `日均浮动 ¥${avgVarDaily.toFixed(2)}/天（按 ${effDays} 个已记录日）`;
+      document.getElementById('anaSumCost').textContent = `-¥${totalCost.toFixed(2)}`;
+      document.getElementById('anaSumDaily').textContent = `综合日均 ¥${avgTotalDaily.toFixed(2)}/天`;
+      document.getElementById('anaSplitPctLabel').textContent = `固定占 ${fixedPct.toFixed(0)}% · 浮动占 ${varPct.toFixed(0)}%`;
+      document.getElementById('anaFixedBar').style.width = `${fixedPct.toFixed(1)}%`;
+      document.getElementById('anaVarBar').style.width = `${varPct.toFixed(1)}%`;
+
+      const targetSaveEl = document.getElementById('targetMonthlySave');
+      const targetSave = Math.max(0, Number(store.config.targetMonthlySave ?? 5000) || 0);
+      if (targetSaveEl && Number(targetSaveEl.value) !== targetSave) targetSaveEl.value = targetSave;
+      const projMonthlyCost = avgTotalDaily * 30;
+      const projMonthlyNet = m.taxInfo.netMonthly - projMonthlyCost;
+      const saveRate = m.taxInfo.netMonthly > 0 ? (projMonthlyNet / m.taxInfo.netMonthly) * 100 : 0;
+      const safeVarDaily = (m.taxInfo.netMonthly - m.fixedMonthly - targetSave) / 30;
+      const varStatusText = safeVarDaily < 0
+        ? `<strong style="color:var(--danger);">当前税后月薪扣完固定支出已不足目标存钱 ¥${targetSave.toLocaleString()}</strong>`
+        : (avgVarDaily <= safeVarDaily
+          ? `<strong style="color:var(--primary);">✅ 达标</strong>（日均浮动安全上限 <strong>¥${safeVarDaily.toFixed(1)}/天</strong>，当前还富余 ¥${(safeVarDaily - avgVarDaily).toFixed(1)}/天）`
+          : `<strong style="color:var(--danger);">⚠️ 超预算</strong>（日均浮动安全上限 <strong>¥${safeVarDaily.toFixed(1)}/天</strong>，当前每天多花 ¥${(avgVarDaily - safeVarDaily).toFixed(1)}）`);
+      document.getElementById('anaBudgetForecast').innerHTML =
+        `💡 按当前节奏推算：30 天预计总支出 <strong>¥${projMonthlyCost.toFixed(0)}</strong>（固定 ¥${m.fixedMonthly.toFixed(0)} + 浮动 ¥${(avgVarDaily * 30).toFixed(0)}），` +
+        `对比税后月薪 ¥${m.taxInfo.netMonthly.toFixed(0)} 预计月净攒 <strong style="color:${projMonthlyNet >= 0 ? 'var(--primary)' : 'var(--danger)'}">${projMonthlyNet >= 0 ? '+' : '-'}¥${Math.abs(projMonthlyNet).toFixed(0)}</strong>（存钱率 ${saveRate.toFixed(0)}%）。<br/>` +
+        `🎯 按目标每月存 ¥${targetSave.toLocaleString()} 核算：${varStatusText}`;
+
       const expMap = {};
       const incMap = {};
       txs.forEach(t => {
@@ -3309,10 +3382,10 @@
 
       const topCat = expSorted[0] ? `${expSorted[0][0]}（¥${expSorted[0][1].toFixed(0)}，占 ${(expSorted[0][1] / Math.max(1, realExp) * 100).toFixed(0)}%）` : '暂无记账花销';
       document.getElementById('insightBox').innerHTML =
-        `📌 <strong>${startStr} 至 ${endStr} 截至目前盈利核算（共 ${totalDays} 天）</strong>：<br/>` +
+        `📌 <strong>${startStr} 至 ${endStr} 截至目前盈利核算（已记录 ${recordedDays} 天${unrecordedCount > 0 ? `，排除未记录 ${unrecordedCount} 天` : ''}）</strong>：<br/>` +
         `实际计薪 <strong>${workCount + paidLeaveCount} 天</strong>（上班 ${workCount} 天 + 带薪年假 ${paidLeaveCount} 天，休息 ${restCount} 天与无薪事假 ${unpaidLeaveCount} 天计 ¥0），税后本职 <strong>¥${estBaseInc.toFixed(0)}</strong> + 额外营收 <strong>+¥${extraInc.toFixed(0)}</strong>；` +
-        `扣除自然日固定支出 <strong>¥${estFixedCost.toFixed(0)}</strong> 与真实花销 <strong>¥${realExp.toFixed(0)}</strong>（最大头：${topCat}），` +
-        `该区间真实净盈利 <strong style="color:${net >= 0 ? 'var(--primary)' : 'var(--danger)'}">${net >= 0 ? '+' : '-'}¥${Math.abs(net).toFixed(1)}</strong>（日均 ${net >= 0 ? '+' : '-'}¥${Math.abs(net / totalDays).toFixed(1)}）。`;
+        `总支出 <strong>¥${totalCost.toFixed(0)}</strong>（固定 <strong>¥${estFixedCost.toFixed(0)}</strong> + 浮动 <strong>¥${realExp.toFixed(0)}</strong>，最大浮动项：${topCat}），` +
+        `区间净盈利 <strong style="color:${net >= 0 ? 'var(--primary)' : 'var(--danger)'}">${net >= 0 ? '+' : '-'}¥${Math.abs(net).toFixed(1)}</strong>（已记录日均 ${net >= 0 ? '+' : '-'}¥${Math.abs(net / effDays).toFixed(1)}）。`;
 
       const expBox = document.getElementById('expenseBreakdown');
       expBox.innerHTML = expSorted.length ? expSorted.map(([cat, val]) => {
@@ -3659,8 +3732,10 @@
     function setRangePreset(preset) {
       const now = new Date();
       const endStr = todayStr(now);
-      let startStr = monthStartStr(now);
-      if (preset === '7') {
+      let startStr = getEarliestRecordedDate(store);
+      if (preset === 'mtd') {
+        startStr = monthStartStr(now);
+      } else if (preset === '7') {
         const d = new Date(now); d.setDate(d.getDate() - 6);
         startStr = todayStr(d);
       } else if (preset === '30') {
@@ -3677,11 +3752,16 @@
       renderAnalytics();
     }
     document.querySelectorAll('#rangeFilter .switch-pill').forEach(btn => {
-      btn.addEventListener('click', () => setRangePreset(btn.dataset.preset || 'mtd'));
+      btn.addEventListener('click', () => setRangePreset(btn.dataset.preset || 'recorded'));
     });
     document.getElementById('applyRangeBtn').addEventListener('click', () => setRangePreset('custom'));
     ['rangeStart', 'rangeEnd'].forEach(id => {
       document.getElementById(id).addEventListener('change', () => setRangePreset('custom'));
+    });
+    document.getElementById('targetMonthlySave').addEventListener('change', async (e) => {
+      store.config.targetMonthlySave = Math.max(0, Number(e.target.value) || 0);
+      await persist();
+      renderAnalytics();
     });
 
     document.getElementById('todayStatusSelect').addEventListener('change', async (e) => {

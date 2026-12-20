@@ -48,7 +48,8 @@ const DEFAULT_STORE = {
     overtimeAfterTax: true,
     workWeekdays: [1, 2, 3, 4, 5], // 0=周日, 1=周一 ... 6=周六（默认双休）
     autoTransferFixed: true, // 每日自动转入固定支出成本（仅从记录起始日起自动补录）
-    trackingStartDate: '' // 开始记录日期，早于此日且无手动记录的日期不计营收与固定支出
+    trackingStartDate: '', // 开始记录日期，早于此日且无手动记录的日期不计营收与固定支出
+    targetMonthlySave: 5000 // 目标每月存钱金额（用于花销分析安全日均浮动额度反推）
   },
   session: {
     date: '',
