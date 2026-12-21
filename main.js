@@ -87,13 +87,17 @@ function ensureAutoFixedLedger(store) {
   const today = formatLocalDate();
   let changed = false;
 
-  if (!store.config.trackingStartDate) {
-    store.config.trackingStartDate = today;
-    // 清理之前误补录的、早于起始日且无任何手动流水/出勤记录的历史日期
-    const txDates = new Set((store.transactions || []).map(t => t.date));
-    const statusDates = new Set(Object.keys(store.dayStatus || {}));
+  const txDates = (store.transactions || []).map(t => t.date).filter(Boolean).sort();
+  const statusDates = Object.keys(store.dayStatus || {}).sort();
+  const earliestExisting = [...txDates, ...statusDates].sort()[0] || '';
+
+  if (!store.config.trackingStartDate || (earliestExisting && earliestExisting < store.config.trackingStartDate)) {
+    store.config.trackingStartDate = earliestExisting || today;
+    // 清理早于起始日且无任何手动流水/出勤记录的误补录历史日期
+    const txSet = new Set(txDates);
+    const statusSet = new Set(statusDates);
     Object.keys(store.dailyFixedLedger).forEach(d => {
-      if (d < today && !txDates.has(d) && !statusDates.has(d)) {
+      if (d < store.config.trackingStartDate && !txSet.has(d) && !statusSet.has(d)) {
         delete store.dailyFixedLedger[d];
       }
     });

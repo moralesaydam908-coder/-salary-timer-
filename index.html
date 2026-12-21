@@ -2660,12 +2660,16 @@
       const today = todayStr();
       let changed = false;
 
-      if (!targetStore.config.trackingStartDate) {
-        targetStore.config.trackingStartDate = today;
-        const txDates = new Set((targetStore.transactions || []).map(t => t.date));
-        const statusDates = new Set(Object.keys(targetStore.dayStatus || {}));
+      const txDates = (targetStore.transactions || []).map(t => t.date).filter(Boolean).sort();
+      const statusDates = Object.keys(targetStore.dayStatus || {}).sort();
+      const earliestExisting = [...txDates, ...statusDates].sort()[0] || '';
+
+      if (!targetStore.config.trackingStartDate || (earliestExisting && earliestExisting < targetStore.config.trackingStartDate)) {
+        targetStore.config.trackingStartDate = earliestExisting || today;
+        const txSet = new Set(txDates);
+        const statusSet = new Set(statusDates);
         Object.keys(targetStore.dailyFixedLedger).forEach(d => {
-          if (d < today && !txDates.has(d) && !statusDates.has(d)) {
+          if (d < targetStore.config.trackingStartDate && !txSet.has(d) && !statusSet.has(d)) {
             delete targetStore.dailyFixedLedger[d];
           }
         });
