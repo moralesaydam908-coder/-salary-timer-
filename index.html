@@ -2777,7 +2777,7 @@
         estFixedCost += fixedRec.amount;
         if (fixedRec.items && fixedRec.items.length) {
           fixedRec.items.forEach(it => {
-            if (it.category === '贷款还款' || (it.name && it.name.includes('贷'))) {
+            if (it.category === '贷款还款' || (it.name && /贷|白条|花呗|借呗|分期|信用卡/.test(it.name))) {
               loanFixedCost += Number(it.daily) || 0;
             }
           });

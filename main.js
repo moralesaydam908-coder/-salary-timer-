@@ -223,8 +223,14 @@ function loadStore() {
 
 function saveStore(store) {
   const filePath = getDataPath();
+  const tmpPath = filePath + '.tmp';
+  const prevPath = filePath.replace(/\.json$/, '.prev.json');
   try {
-    fs.writeFileSync(filePath, JSON.stringify(store, null, 2), 'utf-8');
+    if (fs.existsSync(filePath)) {
+      try { fs.copyFileSync(filePath, prevPath); } catch (_) {}
+    }
+    fs.writeFileSync(tmpPath, JSON.stringify(store, null, 2), 'utf-8');
+    fs.renameSync(tmpPath, filePath);
   } catch (err) {
     console.error('Failed to write store:', err);
   }
@@ -307,21 +313,36 @@ function createMainWindow(initialTab = 'today') {
   });
 }
 
-app.whenReady().then(() => {
-  createWidgetWindow();
-  createMainWindow('today');
-
-  globalShortcut.register('CommandOrControl+Shift+H', () => {
-    if (!widgetWin || widgetWin.isDestroyed()) return;
-    if (widgetWin.isVisible()) widgetWin.hide();
-    else widgetWin.show();
+const gotSingleLock = app.requestSingleInstanceLock();
+if (!gotSingleLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWin && !mainWin.isDestroyed()) {
+      if (mainWin.isMinimized()) mainWin.restore();
+      mainWin.show();
+      mainWin.focus();
+    } else {
+      createMainWindow('today');
+    }
   });
 
-  app.on('activate', () => {
-    if (!widgetWin) createWidgetWindow();
+  app.whenReady().then(() => {
+    createWidgetWindow();
     createMainWindow('today');
+
+    globalShortcut.register('CommandOrControl+Shift+H', () => {
+      if (!widgetWin || widgetWin.isDestroyed()) return;
+      if (widgetWin.isVisible()) widgetWin.hide();
+      else widgetWin.show();
+    });
+
+    app.on('activate', () => {
+      if (!widgetWin) createWidgetWindow();
+      createMainWindow('today');
+    });
   });
-});
+}
 
 app.on('before-quit', () => { app.isQuitting = true; });
 app.on('will-quit', () => { globalShortcut.unregisterAll(); });
