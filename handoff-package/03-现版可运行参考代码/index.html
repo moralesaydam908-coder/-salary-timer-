@@ -1998,6 +1998,21 @@
         <div id="earnMetaLine" style="margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.5;">仅统计已记录日期（未记录的日期不计营收与固定支出）</div>
       </div>
 
+      <!-- 本月支出控制与存钱目标预测（按已记录日均价推演） -->
+      <div class="card" id="todaySpendControlCard" style="padding:14px 18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3 style="font-size:14px;margin:0;">🚦 支出控制与月底存钱预测</h3>
+            <span id="todaySpendVerdictBadge" style="font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--card-soft);color:var(--muted);">正在推算...</span>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:5px;margin:0;font-size:12px;color:var(--muted);font-weight:600;">
+            🎯 本月目标存钱(元)：
+            <input type="number" id="todayTargetSave" min="0" step="500" style="width:92px;padding:4px 8px;font-size:12px;" value="5000" />
+          </label>
+        </div>
+        <div id="todaySpendControlBody" style="font-size:12px;color:var(--muted);">正在按已记录日常花销均价推算月底走势...</div>
+      </div>
+
       <!-- 今日快速记一笔 -->
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
@@ -2146,6 +2161,18 @@
           <div class="kpi-label">区间截至目前净盈利</div>
           <div class="kpi-val" id="anaNet">¥0</div>
         </div>
+      </div>
+
+      <!-- 本月支出控制与存钱目标预测看板（按已记录日均价推演全月） -->
+      <div class="card" id="anaSpendControlCard" style="padding:16px 18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3 style="font-size:14px;margin:0;">🎯 支出控制与月底存钱目标预测（按当前花销频率推演）</h3>
+            <span id="anaSpendVerdictBadge" style="font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--card-soft);color:var(--muted);">正在推算...</span>
+          </div>
+          <span id="anaSpendSampleTag" style="font-size:11.5px;color:var(--muted);">基于已记录日期的日常均价推演</span>
+        </div>
+        <div id="anaSpendControlBody" style="font-size:12px;color:var(--muted);">正在核算本月已花、月底预测及存钱目标达成情况...</div>
       </div>
 
       <!-- 区间固定支出 + 浮动花销 = 总支出 算账拆解看板 -->
@@ -2885,6 +2912,136 @@
       }
     }
 
+    function computeMonthSpendControl(s = store) {
+      const today = todayStr();
+      const parts = today.split('-').map(Number);
+      const year = parts[0], month = parts[1], dayOfMonth = parts[2];
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const monthStart = `${year}-${String(month).padStart(2, '0')}-01`;
+      const remainDaysInclToday = Math.max(1, daysInMonth - dayOfMonth + 1);
+      const remainFutureDays = Math.max(0, daysInMonth - dayOfMonth);
+
+      const mtd = computeRangeStats(monthStart, today, null);
+      const m = mtd.m;
+      const netMonthly = m.taxInfo.netMonthly;
+      const fixedMonthly = m.fixedMonthly;
+      const targetSave = Math.max(0, Number((s.config && s.config.targetMonthlySave) ?? 5000) || 0);
+      const todayVarExp = (s.transactions || [])
+        .filter(t => t.date === today && t.type === 'expense')
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+
+      const avgVarDaily = mtd.estVarPerDay;
+      const mtdVarEst = mtd.fullVar;
+      const mtdFixedEst = mtd.fullFixed;
+      const mtdCostEst = mtd.fullCost;
+
+      const projFutureVar = remainFutureDays * avgVarDaily;
+      const projMonthVar = mtdVarEst + projFutureVar;
+      const projMonthCost = fixedMonthly + projMonthVar;
+      const projMonthSave = netMonthly - projMonthCost;
+      const maxAllowMonthCost = Math.max(0, netMonthly - targetSave);
+      const maxAllowMonthVar = netMonthly - fixedMonthly - targetSave;
+      const saveGap = projMonthSave - targetSave;
+      const overspendAmount = Math.max(0, -saveGap);
+      const surplusAmount = Math.max(0, saveGap);
+
+      const baselineSafeVarDaily = maxAllowMonthVar / daysInMonth;
+      const varSpentBeforeToday = Math.max(0, mtdVarEst - todayVarExp);
+      const remainVarBudgetFromToday = maxAllowMonthVar - varSpentBeforeToday;
+      const remainSafeVarDaily = remainVarBudgetFromToday / remainDaysInclToday;
+      const dailyCutNeeded = Math.max(0, avgVarDaily - Math.max(0, remainSafeVarDaily));
+      const todayRatio = remainSafeVarDaily > 0
+        ? (todayVarExp / remainSafeVarDaily) * 100
+        : (todayVarExp > 0 ? 100 : 0);
+
+      let status = 'on_track';
+      if (saveGap < 0) {
+        status = Math.abs(saveGap) <= Math.max(500, targetSave * 0.12) ? 'warning' : 'overspend';
+      }
+
+      return {
+        year, month, dayOfMonth, daysInMonth, monthStart, today,
+        remainDaysInclToday, remainFutureDays,
+        recordedDays: mtd.recordedDays, unrecordedCount: mtd.unrecordedCount,
+        realMtdVarExp: mtd.realExp, unrecVarEst: mtd.unrecVarEst,
+        estVarSource: mtd.estVarSource, avgVarDaily,
+        netMonthly, fixedMonthly, targetSave, todayVarExp,
+        mtdVarEst, mtdFixedEst, mtdCostEst,
+        projFutureVar, projMonthVar, projMonthCost, projMonthSave,
+        maxAllowMonthCost, maxAllowMonthVar, saveGap, overspendAmount, surplusAmount,
+        baselineSafeVarDaily, remainVarBudgetFromToday, remainSafeVarDaily, dailyCutNeeded,
+        todayRatio, status
+      };
+    }
+
+    function renderSpendControlPanels() {
+      if (!store) return;
+      const sc = computeMonthSpendControl(store);
+      const todayInput = document.getElementById('todayTargetSave');
+      if (todayInput && Number(todayInput.value) !== sc.targetSave) todayInput.value = sc.targetSave;
+
+      const badgeStyle = sc.status === 'on_track'
+        ? { bg: 'rgba(16,185,129,0.14)', color: '#059669', text: `✅ 按此节奏可达成目标（预计多攒 ¥${sc.surplusAmount.toFixed(0)}）` }
+        : (sc.status === 'warning'
+          ? { bg: 'rgba(245,158,11,0.15)', color: '#d97706', text: `⚠️ 略微超支（距存钱目标差 ¥${sc.overspendAmount.toFixed(0)}）` }
+          : { bg: 'rgba(225,29,72,0.13)', color: '#e11d48', text: `🔴 照此频率将超支（距存钱目标差 ¥${sc.overspendAmount.toFixed(0)}）` });
+
+      const barPct = Math.min(100, Math.max(0, sc.todayRatio));
+      const barColor = sc.todayRatio > 100 ? '#e11d48' : (sc.todayRatio >= 80 ? '#f59e0b' : '#10b981');
+      const safeDailyLabel = sc.remainSafeVarDaily > 0 ? `¥${sc.remainSafeVarDaily.toFixed(1)}/天` : '¥0/天（预算已用尽）';
+      const actionHint = sc.status === 'on_track'
+        ? `按你已记录 <strong>${sc.recordedDays} 天</strong>的节奏（日均浮动 <strong>¥${sc.avgVarDaily.toFixed(1)}/天</strong>），月底预计总花 <strong>¥${sc.projMonthCost.toFixed(0)}</strong>，可稳稳攒下 <strong style="color:var(--primary);">¥${sc.projMonthSave.toFixed(0)}</strong>（达成目标 ¥${sc.targetSave.toLocaleString()}）；本月剩余 <strong>${sc.remainDaysInclToday} 天</strong>每天浮动控制在 <strong>${safeDailyLabel}</strong> 以内即可。`
+        : (sc.remainSafeVarDaily > 0
+          ? `按你已记录 <strong>${sc.recordedDays} 天</strong>的节奏（日均浮动 <strong>¥${sc.avgVarDaily.toFixed(1)}/天</strong>），月底预计总花 <strong>¥${sc.projMonthCost.toFixed(0)}</strong>，只能攒 <strong>${sc.projMonthSave >= 0 ? '' : '-'}¥${Math.abs(sc.projMonthSave).toFixed(0)}</strong>（距目标 ¥${sc.targetSave.toLocaleString()} 差 <strong style="color:var(--danger);">¥${sc.overspendAmount.toFixed(0)}</strong>）。🎯 <strong>纠偏建议</strong>：从今天起到月底还剩 <strong>${sc.remainDaysInclToday} 天</strong>，把每天浮动花销压到 <strong style="color:#d97706;">${safeDailyLabel}</strong>（比现在每天少花 <strong>¥${sc.dailyCutNeeded.toFixed(1)}</strong>），月底就能把存钱目标救回来！`
+          : `按当前节奏月底预计只能攒 <strong>${sc.projMonthSave >= 0 ? '' : '-'}¥${Math.abs(sc.projMonthSave).toFixed(0)}</strong>，扣除固定支出（¥${sc.fixedMonthly.toFixed(0)}）与本月至今估算浮动花销（¥${sc.mtdVarEst.toFixed(0)}）后，本月弹性预算已超支 <strong>¥${Math.abs(sc.remainVarBudgetFromToday).toFixed(0)}</strong>；建议接下来的 ${sc.remainDaysInclToday} 天尽量零非必要消费，或适当下调本月存钱目标。`);
+
+      const tilesHtml = `
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px;">
+          <div style="padding:10px 12px;border-radius:11px;background:var(--card-soft);">
+            <div style="font-size:11px;color:var(--muted);">本月至今估算已花（${sc.dayOfMonth}天）</div>
+            <div style="font-size:16px;font-weight:800;color:var(--danger);margin-top:3px;font-variant-numeric:tabular-nums;">¥${sc.mtdCostEst.toFixed(0)}</div>
+            <div style="font-size:10.5px;color:var(--muted);margin-top:2px;">实记¥${sc.realMtdVarExp.toFixed(0)} + 补算¥${sc.unrecVarEst.toFixed(0)} + 固¥${sc.mtdFixedEst.toFixed(0)}</div>
+          </div>
+          <div style="padding:10px 12px;border-radius:11px;background:var(--card-soft);">
+            <div style="font-size:11px;color:var(--muted);">按此频率月底预计总花</div>
+            <div style="font-size:16px;font-weight:800;color:${sc.projMonthCost > sc.maxAllowMonthCost ? 'var(--danger)' : 'var(--text)'};margin-top:3px;font-variant-numeric:tabular-nums;">¥${sc.projMonthCost.toFixed(0)}</div>
+            <div style="font-size:10.5px;color:var(--muted);margin-top:2px;">允许红线 ¥${sc.maxAllowMonthCost.toFixed(0)}（全月${sc.daysInMonth}天）</div>
+          </div>
+          <div style="padding:10px 12px;border-radius:11px;background:var(--card-soft);">
+            <div style="font-size:11px;color:var(--muted);">月底预计能攒 vs 目标</div>
+            <div style="font-size:16px;font-weight:800;color:${sc.saveGap >= 0 ? 'var(--primary)' : 'var(--danger)'};margin-top:3px;font-variant-numeric:tabular-nums;">${sc.projMonthSave >= 0 ? '' : '-'}¥${Math.abs(sc.projMonthSave).toFixed(0)}</div>
+            <div style="font-size:10.5px;color:${sc.saveGap >= 0 ? 'var(--primary)' : 'var(--danger)'};margin-top:2px;font-weight:600;">${sc.saveGap >= 0 ? `超额 +¥${sc.surplusAmount.toFixed(0)}` : `缺口 -¥${sc.overspendAmount.toFixed(0)}`}</div>
+          </div>
+          <div style="padding:10px 12px;border-radius:11px;background:rgba(245,158,11,0.09);border:1px solid rgba(245,158,11,0.28);">
+            <div style="font-size:11px;color:#b45309;font-weight:700;">剩余 ${sc.remainDaysInclToday} 天每日浮动上限</div>
+            <div style="font-size:16px;font-weight:800;color:#b45309;margin-top:3px;font-variant-numeric:tabular-nums;">${sc.remainSafeVarDaily > 0 ? `¥${sc.remainSafeVarDaily.toFixed(1)}` : '¥0.0'}</div>
+            <div style="font-size:10.5px;color:#92400e;margin-top:2px;">当前日均 ¥${sc.avgVarDaily.toFixed(1)}/天</div>
+          </div>
+        </div>
+        <div style="padding:9px 12px;border-radius:10px;background:var(--card-soft);margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:5px;">
+            <span><strong>今日浮动消费进度</strong>：已花 <strong style="color:${barColor};">¥${sc.todayVarExp.toFixed(1)}</strong> / 今日建议上限 <strong>${safeDailyLabel}</strong></span>
+            <span style="color:${barColor};font-weight:700;">${sc.remainSafeVarDaily > 0 ? (sc.todayVarExp <= sc.remainSafeVarDaily ? `今日还剩 ¥${(sc.remainSafeVarDaily - sc.todayVarExp).toFixed(1)}` : `今日已超 ¥${(sc.todayVarExp - sc.remainSafeVarDaily).toFixed(1)}`) : '预算已超'}</span>
+          </div>
+          <div style="height:7px;border-radius:999px;background:var(--border);overflow:hidden;">
+            <div style="height:100%;width:${barPct.toFixed(1)}%;background:${barColor};transition:width .25s;"></div>
+          </div>
+        </div>
+        <div style="font-size:12px;line-height:1.6;color:var(--text);">${actionHint}</div>`;
+
+      const tBadge = document.getElementById('todaySpendVerdictBadge');
+      const tBody = document.getElementById('todaySpendControlBody');
+      if (tBadge) { tBadge.textContent = badgeStyle.text; tBadge.style.background = badgeStyle.bg; tBadge.style.color = badgeStyle.color; }
+      if (tBody) tBody.innerHTML = tilesHtml;
+
+      const aBadge = document.getElementById('anaSpendVerdictBadge');
+      const aTag = document.getElementById('anaSpendSampleTag');
+      const aBody = document.getElementById('anaSpendControlBody');
+      if (aBadge) { aBadge.textContent = badgeStyle.text; aBadge.style.background = badgeStyle.bg; aBadge.style.color = badgeStyle.color; }
+      if (aTag) aTag.textContent = `${sc.month}月推演：已记录 ${sc.recordedDays} 天（日均浮动 ¥${sc.avgVarDaily.toFixed(1)}/天）· 之前未记录 ${sc.unrecordedCount} 天按均价补算`;
+      if (aBody) aBody.innerHTML = tilesHtml;
+    }
+
     function getDayFixedRecord(dateStr, m) {
       const c = store.config || {};
       const rec = store.dailyFixedLedger && store.dailyFixedLedger[dateStr];
@@ -3107,6 +3264,7 @@
           renderTodayTxList();
         });
       });
+      renderSpendControlPanels();
     }
 
     function formatHMS(sec) {
@@ -3559,6 +3717,7 @@
           unrecBox.innerHTML = `<span style="color:var(--muted);">🔮 当前区间（${startStr} ~ ${endStr}）内每天均已有记录，无需补算；把开始日期往前调（例如选本月 1 号）即可自动按日常花销均价估算未记录日期。</span>`;
         }
       }
+      renderSpendControlPanels();
 
       // 已存金额、每月固定未花空间与个性化建议
       const savedBaseEl = document.getElementById('inputSavedBalance');
@@ -3996,11 +4155,19 @@
     ['rangeStart', 'rangeEnd'].forEach(id => {
       document.getElementById(id).addEventListener('change', () => setRangePreset('custom'));
     });
-    document.getElementById('targetMonthlySave').addEventListener('change', async (e) => {
-      store.config.targetMonthlySave = Math.max(0, Number(e.target.value) || 0);
-      await persist();
-      renderAnalytics();
-      renderTodayTick();
+    ['targetMonthlySave', 'todayTargetSave'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('change', async (e) => {
+        store.config.targetMonthlySave = Math.max(0, Number(e.target.value) || 0);
+        const otherId = id === 'targetMonthlySave' ? 'todayTargetSave' : 'targetMonthlySave';
+        const other = document.getElementById(otherId);
+        if (other) other.value = store.config.targetMonthlySave;
+        await persist();
+        renderSpendControlPanels();
+        renderAnalytics();
+        renderTodayTick();
+      });
     });
     document.getElementById('inputSavedBalance').addEventListener('change', async (e) => {
       store.config.savedBalance = Math.max(0, Number(e.target.value) || 0);
