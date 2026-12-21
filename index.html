@@ -1971,7 +1971,11 @@
               <button class="switch-pill" data-epreset="30">近 30 天</button>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;">
+            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;color:var(--muted);font-weight:600;">
+              <input type="checkbox" id="earnEstimateUnrec" style="width:auto;margin:0;" />
+              <span>未记录日按均价补算</span>
+            </label>
             <input type="date" id="earnStart" style="width:136px;padding:5px 8px;font-size:12px;" />
             <span>至</span>
             <input type="date" id="earnEnd" style="width:136px;padding:5px 8px;font-size:12px;" />
@@ -2114,6 +2118,10 @@
             <span>至</span>
             <input type="date" id="rangeEnd" style="width:146px;padding:6px 10px;" />
             <button class="btn-primary" id="applyRangeBtn" style="padding:7px 14px;font-size:12px;">查询区间盈利</button>
+            <label style="display:inline-flex;align-items:center;gap:5px;margin:0 0 0 4px;cursor:pointer;font-size:12px;color:var(--muted);font-weight:600;">
+              <input type="checkbox" id="anaEstimateUnrec" style="width:auto;margin:0;" />
+              <span>未记录日期按日常均价补算合入总计</span>
+            </label>
           </div>
           <span id="rangeAttendanceTag" style="font-size:12px;color:var(--muted);">正在核算区间出勤天数...</span>
         </div>
@@ -2171,6 +2179,9 @@
         </div>
         <div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--card-soft);font-size:12px;">
           <div id="anaBudgetForecast" style="line-height:1.6;">正在测算月度支出与存钱空间...</div>
+        </div>
+        <div id="anaUnrecEstBox" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(99,102,241,0.07);border:1px dashed rgba(99,102,241,0.35);font-size:12px;">
+          正在核算未记录日期的日常均价补算...
         </div>
       </div>
 
@@ -2747,6 +2758,20 @@
       return false;
     }
 
+    function getGlobalAvgVarDaily(s = store) {
+      if (!s) return 0;
+      const earliest = getEarliestRecordedDate(s);
+      const today = todayStr();
+      const dates = enumerateDates(earliest, today);
+      let recDays = 0;
+      dates.forEach(d => { if (isRecordedDate(d, s)) recDays++; });
+      if (recDays <= 0) return 0;
+      const totalVarExp = (s.transactions || [])
+        .filter(t => t.type === 'expense' && t.date >= earliest && t.date <= today)
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+      return totalVarExp / recDays;
+    }
+
     function computeRangeStats(startStr, endStr, liveTodayBase = null) {
       const m = getScheduleMetrics(store.config);
       const today = todayStr();
@@ -2754,13 +2779,18 @@
       const txs = (store.transactions || []).filter(t => t.date >= startStr && t.date <= endStr);
 
       let workCount = 0, paidLeaveCount = 0, restCount = 0, unpaidLeaveCount = 0, unrecordedCount = 0;
+      let unrecWorkCount = 0, unrecPaidLeaveCount = 0, unrecRestCount = 0, unrecUnpaidLeaveCount = 0;
       let estBaseInc = 0, estFixedCost = 0, loanFixedCost = 0;
       allDates.forEach(d => {
+        const st = getDayStatus(d, store.config, store.dayStatus);
         if (!isRecordedDate(d, store)) {
           unrecordedCount++;
+          if (st === 'work') unrecWorkCount++;
+          else if (st === 'paid_leave') unrecPaidLeaveCount++;
+          else if (st === 'unpaid_leave') unrecUnpaidLeaveCount++;
+          else unrecRestCount++;
           return;
         }
-        const st = getDayStatus(d, store.config, store.dayStatus);
         if (d === today && liveTodayBase !== null) {
           if (st === 'work') workCount++;
           else if (st === 'paid_leave') paidLeaveCount++;
@@ -2795,10 +2825,29 @@
       const totalInc = estBaseInc + extraInc;
       const totalCost = estFixedCost + realExp;
       const net = totalInc - totalCost;
+
+      // 未记录日期按日常花销均价补算
+      const unrecPaidDays = unrecWorkCount + unrecPaidLeaveCount;
+      const estVarSource = (recordedDays > 0 && realExp > 0) ? 'range' : 'global';
+      const estVarPerDay = estVarSource === 'range' ? (realExp / recordedDays) : getGlobalAvgVarDaily(store);
+      const unrecVarEst = unrecordedCount * estVarPerDay;
+      const unrecFixedEst = store.config.autoTransferFixed === false ? 0 : unrecordedCount * m.fixedDaily;
+      const unrecCostEst = unrecVarEst + unrecFixedEst;
+      const unrecBaseEst = unrecPaidDays * m.dayPay;
+      const unrecNetEst = unrecBaseEst - unrecCostEst;
+      const fullInc = totalInc + unrecBaseEst;
+      const fullFixed = estFixedCost + unrecFixedEst;
+      const fullVar = realExp + unrecVarEst;
+      const fullCost = totalCost + unrecCostEst;
+      const fullNet = fullInc - fullCost;
+
       return {
         m, allDates, totalDays: Math.max(1, allDates.length), recordedDays, unrecordedCount,
         workCount, paidLeaveCount, restCount, unpaidLeaveCount,
-        txs, estBaseInc, extraInc, totalInc, estFixedCost, realExp, totalCost, net, totalSub, totalLoan
+        unrecWorkCount, unrecPaidLeaveCount, unrecRestCount, unrecUnpaidLeaveCount, unrecPaidDays,
+        txs, estBaseInc, extraInc, totalInc, estFixedCost, realExp, totalCost, net, totalSub, totalLoan,
+        estVarSource, estVarPerDay, unrecVarEst, unrecFixedEst, unrecCostEst, unrecBaseEst, unrecNetEst,
+        fullInc, fullFixed, fullVar, fullCost, fullNet
       };
     }
 
@@ -2806,20 +2855,34 @@
       const startEl = document.getElementById('earnStart');
       const endEl = document.getElementById('earnEnd');
       if (!startEl || !endEl || !store) return;
+      const chk = document.getElementById('earnEstimateUnrec');
+      if (chk) chk.checked = Boolean(store.config.estimateUnrecorded);
       const today = todayStr();
       let s = startEl.value || getEarliestRecordedDate(store);
       let e = endEl.value || today;
       if (s > e) { const tmp = s; s = e; e = tmp; }
       const st = computeRangeStats(s, e, liveTodayBase);
-      document.getElementById('earnTotalInc').textContent = `¥${st.totalInc.toFixed(2)}`;
-      document.getElementById('earnTotalCost').textContent = `-¥${st.totalCost.toFixed(2)}`;
+      const useEst = Boolean(store.config.estimateUnrecorded) && st.unrecordedCount > 0;
+      const showInc = useEst ? st.fullInc : st.totalInc;
+      const showCost = useEst ? st.fullCost : st.totalCost;
+      const showNet = useEst ? st.fullNet : st.net;
+      document.getElementById('earnTotalInc').textContent = `¥${showInc.toFixed(2)}`;
+      document.getElementById('earnTotalCost').textContent = `-¥${showCost.toFixed(2)}`;
       const netEl = document.getElementById('earnNet');
-      netEl.textContent = `${st.net >= 0 ? '+' : '-'}¥${Math.abs(st.net).toFixed(2)}`;
-      netEl.style.color = st.net >= 0 ? 'var(--primary)' : 'var(--danger)';
+      netEl.textContent = `${showNet >= 0 ? '+' : '-'}¥${Math.abs(showNet).toFixed(2)}`;
+      netEl.style.color = showNet >= 0 ? 'var(--primary)' : 'var(--danger)';
       const loanPart = st.totalLoan > 0 ? ` ｜ 含贷款支出 ¥${st.totalLoan.toFixed(2)}` : '';
-      const unrecPart = st.unrecordedCount > 0 ? ` ｜ 未记录 ${st.unrecordedCount} 天（不计营收）` : '';
-      document.getElementById('earnMetaLine').textContent =
-        `区间 ${s} ~ ${e}：已记录 ${st.recordedDays} 天（上班 ${st.workCount} · 年假 ${st.paidLeaveCount} · 休息 ${st.restCount} · 事假 ${st.unpaidLeaveCount}）${unrecPart}${loanPart}`;
+      if (useEst) {
+        const fixedDailyUsed = store.config.autoTransferFixed === false ? 0 : st.m.fixedDaily;
+        document.getElementById('earnMetaLine').textContent =
+          `区间 ${s} ~ ${e}（已合入未记录日均价补算）：已记录 ${st.recordedDays} 天 + 未记录 ${st.unrecordedCount} 天（日均浮动 ¥${st.estVarPerDay.toFixed(1)}/天 + 日均固定 ¥${fixedDailyUsed.toFixed(1)}/天，补算收入 ¥${st.unrecBaseEst.toFixed(0)} · 补算支出 ¥${st.unrecCostEst.toFixed(0)}）${loanPart}`;
+      } else if (st.unrecordedCount > 0) {
+        document.getElementById('earnMetaLine').textContent =
+          `区间 ${s} ~ ${e}：已记录 ${st.recordedDays} 天（上班 ${st.workCount} · 年假 ${st.paidLeaveCount} · 休息 ${st.restCount} · 事假 ${st.unpaidLeaveCount}）｜ 未记录 ${st.unrecordedCount} 天（当前未计入；按日均浮动 ¥${st.estVarPerDay.toFixed(1)}/天补算则全区间净盈利 ${st.fullNet >= 0 ? '+' : '-'}¥${Math.abs(st.fullNet).toFixed(0)}）${loanPart}`;
+      } else {
+        document.getElementById('earnMetaLine').textContent =
+          `区间 ${s} ~ ${e}：已记录 ${st.recordedDays} 天（上班 ${st.workCount} · 年假 ${st.paidLeaveCount} · 休息 ${st.restCount} · 事假 ${st.unpaidLeaveCount}）${loanPart}`;
+      }
     }
 
     function getDayFixedRecord(dateStr, m) {
@@ -3385,12 +3448,31 @@
       }
 
       const stats = computeRangeStats(startStr, endStr, null);
-      const { m, allDates, totalDays, recordedDays, unrecordedCount, workCount, paidLeaveCount, restCount, unpaidLeaveCount, txs, estBaseInc, extraInc, totalInc, estFixedCost, realExp, totalCost, net, totalSub, totalLoan } = stats;
+      const {
+        m, allDates, totalDays, recordedDays, unrecordedCount,
+        workCount, paidLeaveCount, restCount, unpaidLeaveCount,
+        unrecPaidDays, unrecRestCount, unrecUnpaidLeaveCount,
+        txs, estBaseInc, extraInc, totalInc, estFixedCost, realExp, totalCost, net, totalSub, totalLoan,
+        estVarSource, estVarPerDay, unrecVarEst, unrecFixedEst, unrecCostEst, unrecBaseEst, unrecNetEst,
+        fullInc, fullFixed, fullVar, fullCost, fullNet
+      } = stats;
+
+      const anaEstChk = document.getElementById('anaEstimateUnrec');
+      if (anaEstChk) anaEstChk.checked = Boolean(store.config.estimateUnrecorded);
+      const useEst = Boolean(store.config.estimateUnrecorded) && unrecordedCount > 0;
+      const dispInc = useEst ? fullInc : totalInc;
+      const dispFixed = useEst ? fullFixed : estFixedCost;
+      const dispVar = useEst ? fullVar : realExp;
+      const dispCost = useEst ? fullCost : totalCost;
+      const dispNet = useEst ? fullNet : net;
+      const dispDays = useEst ? Math.max(1, totalDays) : Math.max(1, recordedDays);
 
       const attTag = document.getElementById('rangeAttendanceTag');
       if (attTag) {
-        const paidDaysCount = workCount + paidLeaveCount;
-        const unrecText = unrecordedCount > 0 ? ` · 未记录 ${unrecordedCount} 天（不计营收）` : '';
+        const paidDaysCount = workCount + paidLeaveCount + (useEst ? unrecPaidDays : 0);
+        const unrecText = unrecordedCount > 0
+          ? (useEst ? ` · 未记录 ${unrecordedCount} 天（已按均价补算）` : ` · 未记录 ${unrecordedCount} 天（不计营收）`)
+          : '';
         const loanText = totalLoan > 0 ? ` ｜ 贷款支出 ¥${totalLoan.toFixed(2)}` : '';
         const taxSummary = m.taxInfo.isTaxCalc
           ? ` ｜ 区间代扣个税 ¥${((m.taxInfo.monthlyTax / m.days) * paidDaysCount).toFixed(2)} · 五险一金 ¥${((m.taxInfo.socialHousingPersonal / m.days) * paidDaysCount).toFixed(2)}（已从税前扣除）`
@@ -3398,27 +3480,29 @@
         attTag.textContent = `已记录 ${recordedDays} 天（上班 ${workCount} · 年假 ${paidLeaveCount} · 休息 ${restCount} · 事假 ${unpaidLeaveCount}）${unrecText}${loanText}${taxSummary}`;
       }
 
-      document.getElementById('anaTotalInc').textContent = `¥${totalInc.toFixed(0)}`;
-      document.getElementById('anaRealExp').textContent = `-¥${totalCost.toFixed(0)}`;
+      document.getElementById('anaTotalInc').textContent = `¥${dispInc.toFixed(0)}`;
+      document.getElementById('anaRealExp').textContent = `-¥${dispCost.toFixed(0)}`;
       document.getElementById('anaSubTotal').textContent = `-¥${totalSub.toFixed(0)}`;
       const anaNet = document.getElementById('anaNet');
-      anaNet.textContent = `${net >= 0 ? '+' : '-'}¥${Math.abs(net).toFixed(0)}`;
-      anaNet.className = 'kpi-val ' + (net >= 0 ? 'pos' : 'neg');
+      anaNet.textContent = `${dispNet >= 0 ? '+' : '-'}¥${Math.abs(dispNet).toFixed(0)}`;
+      anaNet.className = 'kpi-val ' + (dispNet >= 0 ? 'pos' : 'neg');
 
       const effDays = Math.max(1, recordedDays);
-      const avgFixedDaily = estFixedCost / effDays;
-      const avgVarDaily = realExp / effDays;
-      const avgTotalDaily = totalCost / effDays;
-      const fixedPct = totalCost > 0 ? (estFixedCost / totalCost) * 100 : 0;
-      const varPct = totalCost > 0 ? (realExp / totalCost) * 100 : 0;
+      const avgFixedDaily = dispFixed / dispDays;
+      const avgVarDaily = dispVar / dispDays;
+      const avgTotalDaily = dispCost / dispDays;
+      const fixedPct = dispCost > 0 ? (dispFixed / dispCost) * 100 : 0;
+      const varPct = dispCost > 0 ? (dispVar / dispCost) * 100 : 0;
 
-      document.getElementById('anaFixedTotal').textContent = `-¥${estFixedCost.toFixed(2)}`;
-      document.getElementById('anaFixedDaily').textContent = `日均固定 ¥${avgFixedDaily.toFixed(2)}/天${totalLoan > 0 ? `（含贷款 ¥${totalLoan.toFixed(0)}）` : ''}`;
-      document.getElementById('anaVarTotal').textContent = `-¥${realExp.toFixed(2)}`;
-      document.getElementById('anaVarDaily').textContent = `日均浮动 ¥${avgVarDaily.toFixed(2)}/天（按 ${effDays} 个已记录日）`;
-      document.getElementById('anaSumCost').textContent = `-¥${totalCost.toFixed(2)}`;
+      document.getElementById('anaFixedTotal').textContent = `-¥${dispFixed.toFixed(2)}`;
+      document.getElementById('anaFixedDaily').textContent = `日均固定 ¥${avgFixedDaily.toFixed(2)}/天${totalLoan > 0 ? `（含贷款 ¥${totalLoan.toFixed(0)}）` : ''}${useEst ? ' · 含未记录补算' : ''}`;
+      document.getElementById('anaVarTotal').textContent = `-¥${dispVar.toFixed(2)}`;
+      document.getElementById('anaVarDaily').textContent = useEst
+        ? `日均浮动 ¥${avgVarDaily.toFixed(2)}/天（全区间 ${dispDays} 天含均价补算）`
+        : `日均浮动 ¥${avgVarDaily.toFixed(2)}/天（按 ${effDays} 个已记录日）`;
+      document.getElementById('anaSumCost').textContent = `-¥${dispCost.toFixed(2)}`;
       document.getElementById('anaSumDaily').textContent = `综合日均 ¥${avgTotalDaily.toFixed(2)}/天`;
-      document.getElementById('anaSplitPctLabel').textContent = `固定占 ${fixedPct.toFixed(0)}% · 浮动占 ${varPct.toFixed(0)}%`;
+      document.getElementById('anaSplitPctLabel').textContent = `固定占 ${fixedPct.toFixed(0)}% · 浮动占 ${varPct.toFixed(0)}%${useEst ? '（含未记录日补算）' : ''}`;
       document.getElementById('anaFixedBar').style.width = `${fixedPct.toFixed(1)}%`;
       document.getElementById('anaVarBar').style.width = `${varPct.toFixed(1)}%`;
 
@@ -3438,6 +3522,43 @@
         `💡 按当前节奏推算：30 天预计总支出 <strong>¥${projMonthlyCost.toFixed(0)}</strong>（固定 ¥${m.fixedMonthly.toFixed(0)} + 浮动 ¥${(avgVarDaily * 30).toFixed(0)}），` +
         `对比税后月薪 ¥${m.taxInfo.netMonthly.toFixed(0)} 预计月净攒 <strong style="color:${projMonthlyNet >= 0 ? 'var(--primary)' : 'var(--danger)'}">${projMonthlyNet >= 0 ? '+' : '-'}¥${Math.abs(projMonthlyNet).toFixed(0)}</strong>（存钱率 ${saveRate.toFixed(0)}%）。<br/>` +
         `🎯 按目标每月存 ¥${targetSave.toLocaleString()} 核算：${varStatusText}`;
+
+      // 未记录日期按日常花销均价补算看板
+      const unrecBox = document.getElementById('anaUnrecEstBox');
+      if (unrecBox) {
+        if (unrecordedCount > 0) {
+          const fixedDailyUsed = store.config.autoTransferFixed === false ? 0 : m.fixedDaily;
+          const srcLabel = estVarSource === 'range' ? '当前区间已记录日' : '历史全部已记录日';
+          unrecBox.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+              <strong style="color:#4f46e5;">🔮 未记录日期按日常花销均价补算（方便全区间统计）</strong>
+              <span style="color:var(--muted);">未记录 <strong>${unrecordedCount} 天</strong>（计薪 ${unrecPaidDays} 天 · 休息/无薪 ${unrecRestCount + unrecUnpaidLeaveCount} 天）</span>
+            </div>
+            <div style="color:var(--muted);line-height:1.5;margin-bottom:10px;">
+              参考均价：日均浮动花销 <strong>¥${estVarPerDay.toFixed(2)}/天</strong>（取自${srcLabel}）＋ 日均固定支出 <strong>¥${fixedDailyUsed.toFixed(2)}/天</strong> ＝ 综合日均 <strong>¥${(estVarPerDay + fixedDailyUsed).toFixed(2)}/天</strong>。
+              ${useEst ? '<strong style="color:#4f46e5;">（已勾选合入上方总计）</strong>' : '（如需直接合入上方总计，可勾选区间栏的「未记录日期按日常均价补算合入总计」）'}
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
+              <div style="padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--border);">
+                <div style="font-size:11px;color:var(--muted);">未记录 ${unrecordedCount} 天估算总支出</div>
+                <div style="font-size:16px;font-weight:800;color:var(--danger);margin-top:3px;font-variant-numeric:tabular-nums;">-¥${unrecCostEst.toFixed(2)}</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">浮动均价 ¥${unrecVarEst.toFixed(0)} + 固定 ¥${unrecFixedEst.toFixed(0)}</div>
+              </div>
+              <div style="padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--border);">
+                <div style="font-size:11px;color:var(--muted);">未记录 ${unrecordedCount} 天估算本职收入</div>
+                <div style="font-size:16px;font-weight:800;color:var(--primary);margin-top:3px;font-variant-numeric:tabular-nums;">+¥${unrecBaseEst.toFixed(2)}</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">${unrecPaidDays} 个计薪日 × ¥${m.dayPay.toFixed(0)}/天</div>
+              </div>
+              <div style="padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--border);">
+                <div style="font-size:11px;color:var(--muted);">全区间合并净盈利（已记录+补算）</div>
+                <div style="font-size:16px;font-weight:800;color:${fullNet >= 0 ? 'var(--primary)' : 'var(--danger)'};margin-top:3px;font-variant-numeric:tabular-nums;">${fullNet >= 0 ? '+' : '-'}¥${Math.abs(fullNet).toFixed(2)}</div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">全区间收 ¥${fullInc.toFixed(0)} − 支 ¥${fullCost.toFixed(0)}</div>
+              </div>
+            </div>`;
+        } else {
+          unrecBox.innerHTML = `<span style="color:var(--muted);">🔮 当前区间（${startStr} ~ ${endStr}）内每天均已有记录，无需补算；把开始日期往前调（例如选本月 1 号）即可自动按日常花销均价估算未记录日期。</span>`;
+        }
+      }
 
       // 已存金额、每月固定未花空间与个性化建议
       const savedBaseEl = document.getElementById('inputSavedBalance');
@@ -3495,11 +3616,14 @@
       const incSorted = Object.entries(incMap).sort((a, b) => b[1] - a[1]);
 
       const topCat = expSorted[0] ? `${expSorted[0][0]}（¥${expSorted[0][1].toFixed(0)}，占 ${(expSorted[0][1] / Math.max(1, realExp) * 100).toFixed(0)}%）` : '暂无记账花销';
+      const insightScope = useEst
+        ? `已记录 ${recordedDays} 天 + 未记录 ${unrecordedCount} 天按日常均价补算`
+        : `已记录 ${recordedDays} 天${unrecordedCount > 0 ? `，排除未记录 ${unrecordedCount} 天` : ''}`;
       document.getElementById('insightBox').innerHTML =
-        `📌 <strong>${startStr} 至 ${endStr} 截至目前盈利核算（已记录 ${recordedDays} 天${unrecordedCount > 0 ? `，排除未记录 ${unrecordedCount} 天` : ''}）</strong>：<br/>` +
-        `实际计薪 <strong>${workCount + paidLeaveCount} 天</strong>（上班 ${workCount} 天 + 带薪年假 ${paidLeaveCount} 天，休息 ${restCount} 天与无薪事假 ${unpaidLeaveCount} 天计 ¥0），税后本职 <strong>¥${estBaseInc.toFixed(0)}</strong> + 额外营收 <strong>+¥${extraInc.toFixed(0)}</strong>；` +
-        `总支出 <strong>¥${totalCost.toFixed(0)}</strong>（固定 <strong>¥${estFixedCost.toFixed(0)}</strong> + 浮动 <strong>¥${realExp.toFixed(0)}</strong>，最大浮动项：${topCat}），` +
-        `区间净盈利 <strong style="color:${net >= 0 ? 'var(--primary)' : 'var(--danger)'}">${net >= 0 ? '+' : '-'}¥${Math.abs(net).toFixed(1)}</strong>（已记录日均 ${net >= 0 ? '+' : '-'}¥${Math.abs(net / effDays).toFixed(1)}）。`;
+        `📌 <strong>${startStr} 至 ${endStr} 截至目前盈利核算（${insightScope}）</strong>：<br/>` +
+        `实际计薪 <strong>${workCount + paidLeaveCount + (useEst ? unrecPaidDays : 0)} 天</strong>（已记录上班 ${workCount} 天 + 年假 ${paidLeaveCount} 天${useEst ? ` + 补算计薪 ${unrecPaidDays} 天` : ''}），税后本职 <strong>¥${(estBaseInc + (useEst ? unrecBaseEst : 0)).toFixed(0)}</strong> + 额外营收 <strong>+¥${extraInc.toFixed(0)}</strong>；` +
+        `总支出 <strong>¥${dispCost.toFixed(0)}</strong>（固定 <strong>¥${dispFixed.toFixed(0)}</strong> + 浮动 <strong>¥${dispVar.toFixed(0)}</strong>，最大已记录浮动项：${topCat}），` +
+        `区间净盈利 <strong style="color:${dispNet >= 0 ? 'var(--primary)' : 'var(--danger)'}">${dispNet >= 0 ? '+' : '-'}¥${Math.abs(dispNet).toFixed(1)}</strong>（日均 ${dispNet >= 0 ? '+' : '-'}¥${Math.abs(dispNet / dispDays).toFixed(1)}）。`;
 
       const expBox = document.getElementById('expenseBreakdown');
       expBox.innerHTML = expSorted.length ? expSorted.map(([cat, val]) => {
@@ -3882,6 +4006,19 @@
       store.config.savedBalance = Math.max(0, Number(e.target.value) || 0);
       await persist();
       renderAnalytics();
+    });
+    ['earnEstimateUnrec', 'anaEstimateUnrec'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('change', async (e) => {
+        store.config.estimateUnrecorded = Boolean(e.target.checked);
+        const otherId = id === 'earnEstimateUnrec' ? 'anaEstimateUnrec' : 'earnEstimateUnrec';
+        const other = document.getElementById(otherId);
+        if (other) other.checked = store.config.estimateUnrecorded;
+        await persist();
+        renderTodayTick();
+        renderAnalytics();
+      });
     });
 
     document.getElementById('todayStatusSelect').addEventListener('change', async (e) => {
@@ -4416,7 +4553,7 @@
             taxMode: 'gross_to_net', taxCalcMethod: 'annual_avg', customSocialBase: false, socialBase: 20000,
             pensionRate: 8, medicalRate: 2, medicalExtra: 3, unemploymentRate: 0.5,
             customHousingBase: false, housingBase: 20000, housingRate: 12, specialDeduction: 1500,
-            showHousingPerk: true, overtimeAfterTax: true
+            showHousingPerk: true, overtimeAfterTax: true, estimateUnrecorded: false
           },
           session: { date: today, started: true, checkinTs: Date.now() - 4 * 3600 * 1000, overtimeActive: false, overtimeStartTs: null, overtimeAccumSec: 0 },
           transactions: [

@@ -50,7 +50,8 @@ const DEFAULT_STORE = {
     autoTransferFixed: true, // 每日自动转入固定支出成本（仅从记录起始日起自动补录）
     trackingStartDate: '', // 开始记录日期，早于此日且无手动记录的日期不计营收与固定支出
     targetMonthlySave: 5000, // 目标每月存钱金额（用于花销分析安全日均浮动额度反推）
-    savedBalance: 0 // 当前已有存款底仓（元），与已记录净盈利合并显示累计已存金额
+    savedBalance: 0, // 当前已有存款底仓（元），与已记录净盈利合并显示累计已存金额
+    estimateUnrecorded: false // 是否将未记录日期按日常花销均价补算并合入总统计
   },
   session: {
     date: '',
